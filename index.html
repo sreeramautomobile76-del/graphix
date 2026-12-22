@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GRAPHIX — Bike Fiber Parts Catalogue | Kamal Motors, Madurai</title>
+<meta name="description" content="GRAPHIX Since 2020 — bike fiber / plastic body parts catalogue by Kamal Motors, Madurai. Dekho, pasand karo, WhatsApp par order karo.">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root{
+    --black:#111; --red:#e0232a; --blue:#2b6cb0; --green:#25d366;
+    --bg:#f6f6f7; --card:#fff; --muted:#666; --line:#e5e5e8;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--black);}
+  a{text-decoration:none; color:inherit;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 16px;}
+
+  header{position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--line);}
+  .head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0;}
+  .head img.logo{height:46px; width:auto; display:block;}
+  .head .call{background:var(--black); color:#fff; padding:10px 16px; border-radius:999px; font-weight:700; font-size:14px; white-space:nowrap;}
+  .head .call span{color:#ffb3b6;}
+
+  .hero{background:linear-gradient(135deg,#111 55%,#3a0d0f); color:#fff; padding:42px 0 38px;}
+  .hero .tag{display:inline-block; background:var(--red); color:#fff; font-size:12px; font-weight:800; letter-spacing:1.5px; padding:5px 12px; border-radius:999px; text-transform:uppercase;}
+  .hero h1{font-size:clamp(28px,6vw,46px); line-height:1.12; margin:16px 0 10px;}
+  .hero h1 .x{color:var(--red);}
+  .hero p{color:#d8d8dc; font-size:16px; max-width:620px; line-height:1.55;}
+  .hero .btns{display:flex; flex-wrap:wrap; gap:12px; margin-top:22px;}
+  .btn{display:inline-flex; align-items:center; gap:8px; padding:13px 22px; border-radius:999px; font-weight:800; font-size:15px;}
+  .btn.wa{background:var(--green); color:#07351a;}
+  .btn.ghost{border:2px solid #555; color:#fff;}
+  .hero .points{display:flex; flex-wrap:wrap; gap:10px 26px; margin-top:26px; color:#cfcfd4; font-size:14px;}
+  .hero .points b{color:#fff;}
+
+  section{padding:38px 0;}
+  h2{font-size:24px; margin-bottom:6px;}
+  h2 .x{color:var(--red);}
+  .sub{color:var(--muted); font-size:15px; margin-bottom:20px; line-height:1.5;}
+
+  .search{display:flex; gap:10px; margin-bottom:14px;}
+  .search input{flex:1; padding:13px 16px; border:1.5px solid var(--line); border-radius:12px; font-size:16px; background:#fff; outline:none;}
+  .search input:focus{border-color:var(--red);}
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:22px;}
+  .chip{padding:8px 16px; border-radius:999px; border:1.5px solid var(--line); background:#fff; font-size:14px; font-weight:600; cursor:pointer;}
+  .chip.on{background:var(--black); color:#fff; border-color:var(--black);}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px;}
+  .part{background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column;}
+  .part .photo{aspect-ratio:4/3; background:#ececef; display:flex; align-items:center; justify-content:center; color:#9a9aa2; font-size:14px;}
+  .part .photo img{width:100%; height:100%; object-fit:cover; display:block;}
+  .part .body{padding:14px 16px 16px; display:flex; flex-direction:column; gap:4px; flex:1;}
+  .part .cat{font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--red);}
+  .part .name{font-size:17px; font-weight:800; line-height:1.3;}
+  .part .model{color:var(--muted); font-size:14px;}
+  .part .price{font-size:16px; font-weight:800; margin-top:4px;}
+  .part .order{margin-top:auto; padding-top:12px;}
+  .part .order a{display:block; text-align:center; background:var(--green); color:#07351a; font-weight:800; padding:11px; border-radius:10px; font-size:15px;}
+
+  .empty{background:#fff; border:2px dashed #cfcfd6; border-radius:16px; padding:44px 22px; text-align:center;}
+  .empty .big{font-size:20px; font-weight:800; margin-bottom:8px;}
+  .empty p{color:var(--muted); line-height:1.6; max-width:520px; margin:0 auto 18px;}
+
+  .steps{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px;}
+  .step{background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px;}
+  .step .no{width:38px; height:38px; border-radius:50%; background:var(--red); color:#fff; font-weight:900; display:flex; align-items:center; justify-content:center; font-size:18px; margin-bottom:12px;}
+  .step h3{font-size:17px; margin-bottom:6px;}
+  .step p{color:var(--muted); font-size:14.5px; line-height:1.55;}
+
+  .contact{background:#111; color:#fff; border-radius:20px; padding:30px 26px; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px;}
+  .contact h3{font-size:15px; letter-spacing:1px; text-transform:uppercase; color:#ffb3b6; margin-bottom:10px;}
+  .contact p{line-height:1.65; color:#e2e2e6; font-size:15.5px;}
+  .contact a.big{font-size:22px; font-weight:900; color:#fff;}
+  .contact .btn{margin-top:14px;}
+
+  footer{padding:26px 0 96px; text-align:center; color:var(--muted); font-size:13.5px; line-height:1.7;}
+  footer img{height:38px; margin-bottom:8px;}
+  footer .admin{color:#aaa; font-size:12.5px;}
+
+  .float-wa{position:fixed; right:16px; bottom:16px; z-index:30; background:var(--green); color:#07351a; font-weight:900; padding:15px 22px; border-radius:999px; box-shadow:0 8px 24px rgba(0,0,0,.28); font-size:16px;}
+  @media (max-width:560px){
+    .head img.logo{height:38px;}
+    .head .call{padding:9px 13px; font-size:13px;}
+    .hero{padding:32px 0 30px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head">
+    <img class="logo" src="logo.jpg" alt="GRAPHIX Since 2020">
+    <a class="call" href="tel:+919626261852">Call <span>96262 61852</span></a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <span class="tag">Bike Fiber Parts</span>
+    <h1>GRAPHIX Fiber Parts<br>Catalogue<span class="x">.</span></h1>
+    <p>Two-wheeler ke fiber / plastic body parts — mudguard, side panel, tail panel, visor aur fairing. Part dekho, pasand karo, aur seedha WhatsApp par order bhej do.</p>
+    <div class="btns">
+      <a class="btn wa" href="https://wa.me/919626261852?text=Namaste%2C%20mujhe%20GRAPHIX%20fiber%20part%20chahiye." target="_blank" rel="noopener">WhatsApp par Order Karo</a>
+      <a class="btn ghost" href="#catalogue">Catalogue Dekho</a>
+    </div>
+    <div class="points">
+      <span><b>Since 2020</b> brand</span>
+      <span><b>Kamal Motors</b>, Madurai</span>
+      <span>Order <b>WhatsApp</b> par</span>
+    </div>
+  </div>
+</div>
+
+<section id="catalogue">
+  <div class="wrap">
+    <h2>Parts Catalogue<span class="x">.</span></h2>
+    <p class="sub">Part ka naam ya bike model likh kar dhundho. Pasand aaye to usi part ke neeche wale button se WhatsApp par order bhej do.</p>
+
+    <div class="search">
+      <input id="q" type="search" placeholder="Part ya bike model dhundho… (jaise: mudguard, Splendor)">
+    </div>
+    <div class="chips" id="chips"></div>
+
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty">
+      <div class="big">Parts jald aa rahe hain</div>
+      <p>Catalogue me parts ki photo aur naam add ho rahe hain. Tab tak jo part chahiye, WhatsApp par naam bhej do — hum bata denge milega ya nahi.</p>
+      <a class="btn wa" href="https://wa.me/919626261852?text=Namaste%2C%20mujhe%20ye%20fiber%20part%20chahiye%3A%20" target="_blank" rel="noopener">WhatsApp par Part Poochho</a>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0;">
+  <div class="wrap">
+    <h2>Order kaise karein<span class="x">?</span></h2>
+    <p class="sub">Teen aasan step — koi online payment nahi, koi jhanjhat nahi.</p>
+    <div class="steps">
+      <div class="step"><div class="no">1</div><h3>Part chuno</h3><p>Catalogue me apni bike ka fiber part dekho, ya naam search karo.</p></div>
+      <div class="step"><div class="no">2</div><h3>WhatsApp karo</h3><p>Part ke button par tap karo — part ka naam khud likha hua WhatsApp khul jayega. Bas bhej do.</p></div>
+      <div class="step"><div class="no">3</div><h3>Confirm karo</h3><p>Hum stock aur rate bata kar confirm karenge. Phir dukaan se le lo ya delivery ki baat kar lo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0;">
+  <div class="wrap">
+    <div class="contact">
+      <div>
+        <h3>Call / WhatsApp</h3>
+        <a class="big" href="tel:+919626261852">96262 61852</a>
+        <br>
+        <a class="btn wa" href="https://wa.me/919626261852?text=Namaste%2C%20mujhe%20GRAPHIX%20fiber%20part%20chahiye." target="_blank" rel="noopener">WhatsApp Karo</a>
+      </div>
+      <div>
+        <h3>Address</h3>
+        <p><b>Kamal Motors</b><br>Vandiyur Extension Zone,<br>Ramaswamy Nagar,<br>Madurai – 625020</p>
+      </div>
+      <div>
+        <h3>Email</h3>
+        <p><a href="mailto:kamalmotorsmdu@gmail.com">kamalmotorsmdu@gmail.com</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <img src="logo.jpg" alt="GRAPHIX Since 2020"><br>
+    GRAPHIX Since 2020 · Kamal Motors, Madurai<br>
+    <a class="admin" href="admin.html">Admin</a>
+  </div>
+</footer>
+
+<a class="float-wa" href="https://wa.me/919626261852?text=Namaste%2C%20mujhe%20GRAPHIX%20fiber%20part%20chahiye." target="_blank" rel="noopener">WhatsApp Order</a>
+
+<script>
+  // ===== Parts yahan aayenge (database connect hone par wahan se load honge) =====
+  // Har part: { name, model, category, price, photo }
+  var PARTS = [];
+
+  var CATEGORIES = ["All", "Mudguard", "Side Panel", "Tail Panel", "Visor", "Fairing", "Other"];
+  var activeCat = "All";
+
+  var chipsEl = document.getElementById('chips');
+  var gridEl  = document.getElementById('grid');
+  var emptyEl = document.getElementById('empty');
+  var qEl     = document.getElementById('q');
+
+  CATEGORIES.forEach(function(c){
+    var b = document.createElement('button');
+    b.className = 'chip' + (c === activeCat ? ' on' : '');
+    b.textContent = c;
+    b.onclick = function(){
+      activeCat = c;
+      chipsEl.querySelectorAll('.chip').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      render();
+    };
+    chipsEl.appendChild(b);
+  });
+
+  function waLink(part){
+    var text = 'Namaste, mujhe ye GRAPHIX part chahiye: ' + part.name +
+               (part.model ? ' (' + part.model + ')' : '');
+    return 'https://wa.me/919626261852?text=' + encodeURIComponent(text);
+  }
+
+  function render(){
+    var q = qEl.value.trim().toLowerCase();
+    var list = PARTS.filter(function(p){
+      if (activeCat !== 'All' && p.category !== activeCat) return false;
+      if (!q) return true;
+      return (p.name + ' ' + (p.model||'') + ' ' + (p.category||'')).toLowerCase().indexOf(q) !== -1;
+    });
+    gridEl.innerHTML = '';
+    list.forEach(function(p){
+      var card = document.createElement('div');
+      card.className = 'part';
+      card.innerHTML =
+        '<div class="photo">' + (p.photo ? '<img src="' + p.photo + '" alt="">' : 'Photo jald aayegi') + '</div>' +
+        '<div class="body">' +
+          '<div class="cat"></div><div class="name"></div><div class="model"></div>' +
+          (p.price ? '<div class="price">₹' + p.price + '</div>' : '') +
+          '<div class="order"><a target="_blank" rel="noopener">WhatsApp par Order Karo</a></div>' +
+        '</div>';
+      card.querySelector('.cat').textContent = p.category || '';
+      card.querySelector('.name').textContent = p.name;
+      card.querySelector('.model').textContent = p.model || '';
+      card.querySelector('.order a').href = waLink(p);
+      gridEl.appendChild(card);
+    });
+    emptyEl.style.display = list.length ? 'none' : 'block';
+    if (!list.length && PARTS.length) {
+      emptyEl.querySelector('.big').textContent = 'Ye part nahi mila';
+      emptyEl.querySelector('p').textContent = 'Naam badal kar dhundho, ya WhatsApp par part ka naam bhej do — hum bata denge milega ya nahi.';
+    }
+  }
+
+  qEl.addEventListener('input', render);
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GRAPHIX Admin — Part Add Karo</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root{--black:#111; --red:#e0232a; --green:#25d366; --bg:#f6f6f7; --muted:#666; --line:#e5e5e8;}
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--black);}
+  .wrap{max-width:760px; margin:0 auto; padding:0 16px 60px;}
+  header{background:#fff; border-bottom:1px solid var(--line); margin-bottom:24px;}
+  .head{display:flex; align-items:center; justify-content:space-between; padding:10px 0;}
+  .head img{height:42px;}
+  .head a{font-weight:700; font-size:14px; color:var(--black); text-decoration:none;}
+  h1{font-size:24px; margin-bottom:6px;}
+  .sub{color:var(--muted); line-height:1.6; margin-bottom:18px; font-size:15px;}
+  .note{background:#fff7e0; border:1.5px solid #f0d48a; border-radius:14px; padding:16px 18px; line-height:1.65; font-size:15px; margin-bottom:22px;}
+  .note b{color:#8a6d00;}
+  .card{background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px;}
+  label{display:block; font-weight:800; font-size:14px; margin:16px 0 7px;}
+  label:first-child{margin-top:0;}
+  input, select, textarea{width:100%; padding:13px 14px; border:1.5px solid var(--line); border-radius:11px; font-size:16px; outline:none; background:#fff; font-family:inherit;}
+  input:focus, select:focus, textarea:focus{border-color:var(--red);}
+  .hint{color:var(--muted); font-size:13px; margin-top:5px;}
+  #photoPreview{margin-top:12px; display:none; max-width:100%; border-radius:12px; border:1px solid var(--line);}
+  .btn{display:block; width:100%; margin-top:24px; padding:15px; border:none; border-radius:12px; background:var(--black); color:#fff; font-size:16px; font-weight:900; cursor:pointer;}
+  .btn:active{opacity:.85;}
+  h2{font-size:19px; margin:30px 0 12px;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px;}
+  .part{background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden;}
+  .part .photo{aspect-ratio:4/3; background:#ececef; display:flex; align-items:center; justify-content:center; color:#9a9aa2; font-size:14px;}
+  .part .photo img{width:100%; height:100%; object-fit:cover; display:block;}
+  .part .body{padding:13px 15px 15px;}
+  .part .cat{font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--red);}
+  .part .name{font-size:16.5px; font-weight:800; margin:2px 0;}
+  .part .model{color:var(--muted); font-size:14px;}
+  .part .price{font-weight:800; margin-top:4px;}
+  .empty{color:var(--muted); background:#fff; border:2px dashed #cfcfd6; border-radius:14px; padding:26px; text-align:center; line-height:1.6;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap" style="padding-bottom:0;">
+    <div class="head">
+      <img src="logo.jpg" alt="GRAPHIX Since 2020">
+      <a href="index.html">← Catalogue dekho</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1>Admin — Part Add Karo</h1>
+  <p class="sub">Yahan se catalogue me naya fiber part add hoga: photo, naam, bike model aur rate.</p>
+
+  <div class="note">
+    <b>Abhi dhacha ready hai, database kal connect hoga.</b><br>
+    Aaj jo part yahan bharoge woh sirf <b>preview</b> me dikhega, save nahi hoga aur customer ko nahi dikhega.
+    Database judte hi yahi form asli save karne lagega — phir add kiya part sabko catalogue me dikhega.
+  </div>
+
+  <div class="card">
+    <label for="photo">Part ki photo</label>
+    <input id="photo" type="file" accept="image/*">
+    <img id="photoPreview" alt="Photo preview">
+
+    <label for="name">Part ka naam *</label>
+    <input id="name" type="text" placeholder="Jaise: Front Mudguard">
+    <div class="hint">Saaf naam likho, customer isi naam se dhundhega.</div>
+
+    <label for="model">Bike model</label>
+    <input id="model" type="text" placeholder="Jaise: Splendor Plus / Super XL">
+
+    <label for="category">Category</label>
+    <select id="category">
+      <option>Mudguard</option>
+      <option>Side Panel</option>
+      <option>Tail Panel</option>
+      <option>Visor</option>
+      <option>Fairing</option>
+      <option>Other</option>
+    </select>
+
+    <label for="price">Rate (₹) — chaaho to khaali chhod do</label>
+    <input id="price" type="number" inputmode="numeric" placeholder="Jaise: 350">
+
+    <button class="btn" id="addBtn" type="button">Preview me Add Karo</button>
+  </div>
+
+  <h2>Preview (customer ko aisa dikhega)</h2>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty">Abhi koi part add nahi kiya. Upar form bhar kar preview dekho.</div>
+</div>
+
+<script>
+  var photoData = '';
+  var photoInput = document.getElementById('photo');
+  var previewImg = document.getElementById('photoPreview');
+
+  photoInput.addEventListener('change', function(){
+    var f = photoInput.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      photoData = r.result;
+      previewImg.src = photoData;
+      previewImg.style.display = 'block';
+    };
+    r.readAsDataURL(f);
+  });
+
+  document.getElementById('addBtn').addEventListener('click', function(){
+    var name = document.getElementById('name').value.trim();
+    if (!name) { alert('Pehle part ka naam likho.'); return; }
+    var model = document.getElementById('model').value.trim();
+    var cat = document.getElementById('category').value;
+    var price = document.getElementById('price').value.trim();
+
+    var card = document.createElement('div');
+    card.className = 'part';
+    card.innerHTML =
+      '<div class="photo">' + (photoData ? '<img alt="">' : 'Photo nahi di') + '</div>' +
+      '<div class="body"><div class="cat"></div><div class="name"></div>' +
+      '<div class="model"></div>' +
+      (price ? '<div class="price">₹' + price + '</div>' : '') + '</div>';
+    if (photoData) card.querySelector('.photo img').src = photoData;
+    card.querySelector('.cat').textContent = cat;
+    card.querySelector('.name').textContent = name;
+    card.querySelector('.model').textContent = model;
+    document.getElementById('grid').appendChild(card);
+    document.getElementById('empty').style.display = 'none';
+
+    // form saaf karo, agla part bharne ke liye
+    document.getElementById('name').value = '';
+    document.getElementById('model').value = '';
+    document.getElementById('price').value = '';
+    photoInput.value = '';
+    photoData = '';
+    previewImg.style.display = 'none';
+    window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'});
+  });
+</script>
+</body>
+</html>
