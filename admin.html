@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GRAPHIX Admin — Part Add Karo</title>
+<title>GRAPHIX Admin — Add a Part</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <style>
   :root{--black:#111; --red:#e0232a; --green:#25d366; --bg:#fbfbfc; --muted:#666; --line:#e5e5e8;}
@@ -46,32 +46,32 @@
   <div class="wrap" style="padding-bottom:0;">
     <div class="head">
       <img src="logo.jpg" alt="GRAPHIX Since 2020">
-      <a href="index.html">← Catalogue dekho</a>
+      <a href="index.html">← View Catalogue</a>
     </div>
   </div>
 </header>
 
 <div class="wrap">
-  <h1>Admin — Part Add Karo</h1>
-  <p class="sub">Yahan se catalogue me naya fiber part add hoga: photo, naam, bike model aur rate.</p>
+  <h1>Admin — Add a Part</h1>
+  <p class="sub">Add a new fiber part to the catalogue: photo, name, bike model and price.</p>
 
   <div class="note">
-    <b>Abhi dhacha ready hai, database kal connect hoga.</b><br>
-    Aaj jo part yahan bharoge woh sirf <b>preview</b> me dikhega, save nahi hoga aur customer ko nahi dikhega.
-    Database judte hi yahi form asli save karne lagega — phir add kiya part sabko catalogue me dikhega.
+    <b>The structure is ready; the database will be connected tomorrow.</b><br>
+    Parts added here today will only appear in the <b>preview</b> — they will not be saved and customers will not see them.
+    Once the database is connected, this same form will save for real, and added parts will appear in the catalogue for everyone.
   </div>
 
   <div class="card">
-    <label for="photo">Part ki photo</label>
+    <label for="photo">Part photo</label>
     <input id="photo" type="file" accept="image/*">
     <img id="photoPreview" alt="Photo preview">
 
-    <label for="name">Part ka naam *</label>
-    <input id="name" type="text" placeholder="Jaise: Front Mudguard">
-    <div class="hint">Saaf naam likho, customer isi naam se dhundhega.</div>
+    <label for="name">Part name *</label>
+    <input id="name" type="text" placeholder="e.g. Front Mudguard">
+    <div class="hint">Use a clear name — customers will search by this name.</div>
 
     <label for="model">Bike model</label>
-    <input id="model" type="text" placeholder="Jaise: Splendor Plus / Super XL">
+    <input id="model" type="text" placeholder="e.g. Splendor Plus / Super XL">
 
     <label for="category">Category</label>
     <select id="category">
@@ -83,15 +83,15 @@
       <option>Other</option>
     </select>
 
-    <label for="price">Rate (₹) — chaaho to khaali chhod do</label>
-    <input id="price" type="number" inputmode="numeric" placeholder="Jaise: 350">
+    <label for="price">Price (₹) — leave blank if you prefer</label>
+    <input id="price" type="number" inputmode="numeric" placeholder="e.g. 350">
 
-    <button class="btn" id="addBtn" type="button">Preview me Add Karo</button>
+    <button class="btn" id="addBtn" type="button">Add to Preview</button>
   </div>
 
-  <h2>Preview (customer ko aisa dikhega)</h2>
+  <h2>Preview (what customers will see)</h2>
   <div class="grid" id="grid"></div>
-  <div class="empty" id="empty">Abhi koi part add nahi kiya. Upar form bhar kar preview dekho.</div>
+  <div class="empty" id="empty">No parts added yet. Fill in the form above to see a preview.</div>
 </div>
 
 <script>
@@ -113,7 +113,7 @@
 
   document.getElementById('addBtn').addEventListener('click', function(){
     var name = document.getElementById('name').value.trim();
-    if (!name) { alert('Pehle part ka naam likho.'); return; }
+    if (!name) { alert('Please enter the part name first.'); return; }
     var model = document.getElementById('model').value.trim();
     var cat = document.getElementById('category').value;
     var price = document.getElementById('price').value.trim();
@@ -121,7 +121,7 @@
     var card = document.createElement('div');
     card.className = 'part';
     card.innerHTML =
-      '<div class="photo">' + (photoData ? '<img alt="">' : 'Photo nahi di') + '</div>' +
+      '<div class="photo">' + (photoData ? '<img alt="">' : 'No photo') + '</div>' +
       '<div class="body"><div class="cat"></div><div class="name"></div>' +
       '<div class="model"></div>' +
       (price ? '<div class="price">₹' + price + '</div>' : '') + '</div>';
@@ -132,7 +132,7 @@
     document.getElementById('grid').appendChild(card);
     document.getElementById('empty').style.display = 'none';
 
-    // form saaf karo, agla part bharne ke liye
+    // Clear the form for the next part
     document.getElementById('name').value = '';
     document.getElementById('model').value = '';
     document.getElementById('price').value = '';
