@@ -178,7 +178,7 @@
 <a class="float-wa" href="https://wa.me/919626261852?text=Hello%2C%20I%20need%20a%20GRAPHIX%20fiber%20part." target="_blank" rel="noopener">WhatsApp Order</a>
 
 <script>
-  // ===== Parts will load here once the database is connected =====
+  // Parts live in parts.json next to this page (added from the Admin page).
   // Each part: { name, model, category, price, photo }
   var PARTS = [];
 
@@ -242,6 +242,10 @@
 
   qEl.addEventListener('input', render);
   render();
+  fetch('parts.json?t=' + Date.now(), {cache: 'no-store'})
+    .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(list){ if (Array.isArray(list)) { PARTS = list; render(); } })
+    .catch(function(){ /* catalogue stays in its coming-soon state */ });
 </script>
 </body>
 </html>
