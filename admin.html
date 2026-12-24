@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GRAPHIX Admin — Add a Part</title>
+<title>GRAPHIX Admin</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <style>
   :root{--black:#111; --red:#e0232a; --green:#25d366; --bg:#fbfbfc; --muted:#666; --line:#e5e5e8;}
@@ -18,28 +18,28 @@
   .head img{height:42px;}
   .head a{font-weight:700; font-size:14px; color:var(--black); text-decoration:none;}
   h1{font-size:24px; margin-bottom:6px;}
+  h2{font-size:19px; margin:30px 0 12px;}
   .sub{color:var(--muted); line-height:1.6; margin-bottom:18px; font-size:15px;}
   .note{background:#fff7e0; border:1.5px solid #f0d48a; border-radius:14px; padding:16px 18px; line-height:1.65; font-size:15px; margin-bottom:22px;}
   .note b{color:#8a6d00;}
-  .card{background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px;}
+  .card{background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px; margin-bottom:22px;}
+  .card h2{margin-top:0;}
   label{display:block; font-weight:800; font-size:14px; margin:16px 0 7px;}
-  label:first-child{margin-top:0;}
-  input, select, textarea{width:100%; padding:13px 14px; border:1.5px solid var(--line); border-radius:11px; font-size:16px; outline:none; background:#fff; font-family:inherit;}
-  input:focus, select:focus, textarea:focus{border-color:var(--red);}
-  .hint{color:var(--muted); font-size:13px; margin-top:5px;}
-  #photoPreview{margin-top:12px; display:none; max-width:100%; border-radius:12px; border:1px solid var(--line);}
+  label:first-of-type{margin-top:0;}
+  input, select{width:100%; padding:13px 14px; border:1.5px solid var(--line); border-radius:11px; font-size:16px; outline:none; background:#fff; font-family:inherit;}
+  input:focus, select:focus{border-color:var(--red);}
+  .hint{color:var(--muted); font-size:13px; margin-top:5px; line-height:1.5;}
   .btn{display:block; width:100%; margin-top:24px; padding:15px; border:none; border-radius:12px; background:var(--black); color:#fff; font-size:16px; font-weight:900; cursor:pointer;}
+  .btn:disabled{opacity:.5;}
   .btn:active{opacity:.85;}
-  h2{font-size:19px; margin:30px 0 12px;}
-  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px;}
-  .part{background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden;}
-  .part .photo{aspect-ratio:4/3; background:#ececef; display:flex; align-items:center; justify-content:center; color:#9a9aa2; font-size:14px;}
-  .part .photo img{width:100%; height:100%; object-fit:cover; display:block;}
-  .part .body{padding:13px 15px 15px;}
-  .part .cat{font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--red);}
-  .part .name{font-size:16.5px; font-weight:800; margin:2px 0;}
-  .part .model{color:var(--muted); font-size:14px;}
-  .part .price{font-weight:800; margin-top:4px;}
+  #status{margin-top:12px; font-size:15px; font-weight:700;}
+  .tree{background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px 20px; line-height:1.9; font-size:15px;}
+  .tree .g{font-weight:900; font-size:17px; margin-top:12px;}
+  .tree .g:first-child{margin-top:0;}
+  .tree .b{font-weight:800; margin-left:16px;}
+  .tree .c{color:var(--muted); margin-left:32px;}
+  .tree .p{margin-left:32px;}
+  .tree button{background:none; border:none; color:var(--red); font:inherit; font-size:13px; font-weight:800; cursor:pointer; margin-left:8px;}
   .empty{color:var(--muted); background:#fff; border:2px dashed #cfcfd6; border-radius:14px; padding:26px; text-align:center; line-height:1.6;}
 </style>
 </head>
@@ -55,16 +55,16 @@
 </header>
 
 <div class="wrap">
-  <h1>Admin — Add a Part</h1>
-  <p class="sub">Add a new fiber part to the catalogue: photo, name, bike model and price.</p>
+  <h1>Admin</h1>
+  <p class="sub">Add in this order: <b>1. Company group → 2. Bike → 3. Colour → 4. Part</b>.
+  Everything you save here appears in the catalogue for everyone.</p>
 
   <div class="note">
     <b>One-time setup:</b> paste your Graphix access key below and tap Save Key.
-    It stays only on this phone. After that, every part you add here is saved
-    for real and appears in the catalogue for everyone.
+    It stays only on this phone. Never send the key to anyone in chat.
   </div>
 
-  <div class="card" style="margin-bottom:22px;">
+  <div class="card">
     <label for="token">Graphix access key</label>
     <input id="token" type="password" autocomplete="off" placeholder="Paste the key here">
     <div class="hint" id="keyState">No key saved on this phone yet.</div>
@@ -72,54 +72,101 @@
   </div>
 
   <div class="card">
-    <label for="photo">Part photos (4-5 sides — customers can swipe to turn the part)</label>
-    <input id="photo" type="file" accept="image/*" multiple>
-    <img id="photoPreview" alt="Photo preview">
-
-    <label for="name">Part name *</label>
-    <input id="name" type="text" placeholder="e.g. Front Mudguard">
-    <div class="hint">Use a clear name — customers will search by this name.</div>
-
-    <label for="model">Bike model</label>
-    <input id="model" type="text" list="models" placeholder="e.g. Splendor / Activa / Pulsar">
-    <datalist id="models"><option value="Splendor"><option value="Activa"><option value="Pulsar"></datalist>
-
-    <label for="category">Category</label>
-    <select id="category">
-      <option>Mudguard</option>
-      <option>Side Panel</option>
-      <option>Tail Panel</option>
-      <option>Visor</option>
-      <option>Fairing</option>
-      <option>Other</option>
-    </select>
-
-    <label for="price">Price (₹) — leave blank if you prefer</label>
-    <input id="price" type="number" inputmode="numeric" placeholder="e.g. 350">
-
-    <button class="btn" id="addBtn" type="button">Save Part to Catalogue</button>
-    <div class="hint" id="status" style="margin-top:12px; font-size:15px;"></div>
+    <h2>1. Add Company Group</h2>
+    <label for="groupName">Company name *</label>
+    <input id="groupName" type="text" list="companyList" placeholder="e.g. Hero / Honda / TVS / Bajaj">
+    <datalist id="companyList">
+      <option value="Hero"><option value="Honda"><option value="TVS">
+      <option value="Bajaj"><option value="Yamaha"><option value="Suzuki">
+      <option value="Mahindra">
+    </datalist>
+    <button class="btn" id="addGroupBtn" type="button">Save Group</button>
   </div>
 
-  <h2>Parts in the Catalogue</h2>
-  <div class="grid" id="grid"></div>
-  <div class="empty" id="empty">No parts yet. Add the first part above.</div>
+  <div class="card">
+    <h2>2. Add Bike</h2>
+    <label for="bikeGroup">Company group *</label>
+    <select id="bikeGroup"></select>
+    <label for="bikeName">Bike name *</label>
+    <input id="bikeName" type="text" placeholder="e.g. Splendor / Passion Pro / CD Deluxe / Glamour">
+    <label for="bikePhoto">Bike photo</label>
+    <input id="bikePhoto" type="file" accept="image/*">
+    <div class="hint">Side view on a clean background looks best.</div>
+    <button class="btn" id="addBikeBtn" type="button">Save Bike</button>
+  </div>
+
+  <div class="card">
+    <h2>3. Add Colour</h2>
+    <label for="colourGroup">Company group *</label>
+    <select id="colourGroup"></select>
+    <label for="colourBike">Bike *</label>
+    <select id="colourBike"></select>
+    <label for="colourName">Colour name *</label>
+    <input id="colourName" type="text" placeholder="e.g. Black / Red / Blue">
+    <label for="colourPhoto">Bike photo in this colour</label>
+    <input id="colourPhoto" type="file" accept="image/*">
+    <button class="btn" id="addColourBtn" type="button">Save Colour</button>
+  </div>
+
+  <div class="card">
+    <h2>4. Add Part</h2>
+    <label for="partGroup">Company group *</label>
+    <select id="partGroup"></select>
+    <label for="partBike">Bike *</label>
+    <select id="partBike"></select>
+    <label for="partNumber">Part number *</label>
+    <input id="partNumber" type="text" placeholder="e.g. GX-1001">
+    <label for="partName">Part name *</label>
+    <input id="partName" type="text" placeholder="e.g. Front Mudguard">
+    <label for="partBikeName">Bike name *</label>
+    <input id="partBikeName" type="text" placeholder="e.g. Hero Splendor">
+    <div class="hint">Filled automatically from the bike you choose above. You can edit it.</div>
+    <label for="partMrp">MRP (₹) *</label>
+    <input id="partMrp" type="number" inputmode="numeric" placeholder="e.g. 350">
+    <label for="partPhotos">Part photos (4-5 sides — customers can swipe to turn the part) *</label>
+    <input id="partPhotos" type="file" accept="image/*" multiple>
+    <button class="btn" id="addPartBtn" type="button">Save Part to Catalogue</button>
+  </div>
+
+  <div class="hint" id="status"></div>
+
+  <h2>Catalogue Structure</h2>
+  <div class="tree" id="tree" style="display:none;"></div>
+  <div class="empty" id="empty">Nothing added yet. The catalogue is showing sample bikes and parts.
+  Add your first group above — the samples will disappear.</div>
 </div>
 
 <script>
   var OWNER = 'sreeramautomobile76-del', REPO = 'graphix', BRANCH = 'main';
   var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/';
-  var photoFiles = [], parts = [];
+  var DATA = { groups: [] };
 
   function token(){ return localStorage.getItem('graphix_key') || ''; }
   function status(msg){ document.getElementById('status').textContent = msg; }
   function b64encode(str){ return btoa(unescape(encodeURIComponent(str))); }
   function b64decode(str){ return decodeURIComponent(escape(atob(str.replace(/\n/g,'')))); }
-  function slug(t){ return t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'part'; }
+  function slug(t){ return t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'item'; }
+  function esc(s){ var d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+
+  /* Old format was a plain list of parts; convert it so nothing is lost. */
+  function normalize(data){
+    if (data && Array.isArray(data.groups)) return data;
+    if (Array.isArray(data) && data.length){
+      var bikes = {};
+      data.forEach(function(p){
+        var model = p.model || 'General';
+        if (!bikes[model]) bikes[model] = { name:model, img:'', colours:[], parts:[] };
+        bikes[model].parts.push({ number:p.number||'', name:p.name||'', bike:model,
+          mrp:p.mrp||p.price||'', photos:(p.photos&&p.photos.length)?p.photos:(p.photo?[p.photo]:[]) });
+      });
+      return { groups:[{ name:'All Bikes', bikes:Object.keys(bikes).map(function(k){return bikes[k];}) }] };
+    }
+    return { groups: [] };
+  }
 
   function refreshKeyState(){
     document.getElementById('keyState').textContent = token()
-      ? 'Key saved on this phone. You can add parts now.'
+      ? 'Key saved on this phone. You can add groups, bikes and parts now.'
       : 'No key saved on this phone yet.';
   }
   document.getElementById('saveKeyBtn').addEventListener('click', function(){
@@ -142,21 +189,36 @@
       });
     });
   }
-  function getParts(){
+  function getData(){
     return gh('parts.json?ref=' + BRANCH).then(function(j){
-      return { list: JSON.parse(b64decode(j.content)), sha: j.sha };
+      return { data: normalize(JSON.parse(b64decode(j.content))), sha: j.sha };
     }).catch(function(e){
-      if (/not found/i.test(e.message)) return { list: [], sha: null };
+      if (/not found/i.test(e.message)) return { data: {groups:[]}, sha: null };
       throw e;
     });
   }
-  function putParts(list, sha, msg){
+  function putData(data, sha, msg){
     var body = { message: msg, branch: BRANCH,
-                 content: b64encode(JSON.stringify(list, null, 2)) };
+                 content: b64encode(JSON.stringify(data, null, 2)) };
     if (sha) body.sha = sha;
     return gh('parts.json', { method: 'PUT', body: JSON.stringify(body) });
   }
-  // Shrink the photo on the phone so the catalogue stays fast.
+  /* Read the latest data, change it, save it back. */
+  function update(msg, change){
+    if (!token()) { alert('Save your Graphix access key first (top of this page).'); return Promise.reject(new Error('no key')); }
+    status('Saving… keep this page open.');
+    return getData().then(function(cur){
+      change(cur.data);
+      return putData(cur.data, cur.sha, msg).then(function(){ return cur.data; });
+    }).then(function(data){
+      DATA = data; drawAll();
+      status('Saved. The catalogue updates in about a minute.');
+    }).catch(function(e){
+      if (e.message !== 'no key') status('Could not save: ' + e.message + ' — check the key and try again.');
+      throw e;
+    });
+  }
+  /* Shrink the photo on the phone so the catalogue stays fast. */
   function shrink(file){
     return new Promise(function(resolve, reject){
       var img = new Image(), url = URL.createObjectURL(file);
@@ -171,81 +233,207 @@
       img.onerror = reject; img.src = url;
     });
   }
-
-  var photoInput = document.getElementById('photo');
-  var previewImg = document.getElementById('photoPreview');
-  photoInput.addEventListener('change', function(){
-    photoFiles = Array.prototype.slice.call(photoInput.files || []);
-    if (!photoFiles.length) return;
-    previewImg.src = URL.createObjectURL(photoFiles[0]);
-    previewImg.style.display = 'block';
-  });
-
-  function drawParts(){
-    var grid = document.getElementById('grid'); grid.innerHTML = '';
-    document.getElementById('empty').style.display = parts.length ? 'none' : 'block';
-    parts.forEach(function(p, i){
-      var card = document.createElement('div'); card.className = 'part';
-      card.innerHTML = '<div class="photo">' + ((p.photo || (p.photos && p.photos.length)) ? '<img alt="">' : 'No photo') + '</div>' +
-        '<div class="body"><div class="cat"></div><div class="name"></div>' +
-        '<div class="model"></div>' + (p.price ? '<div class="price"></div>' : '') +
-        '<button type="button" class="btn" style="background:#fff;color:#e0232a;border:1.5px solid #e0232a;padding:10px;">Remove</button></div>';
-      var thumb = p.photo || (p.photos && p.photos[0]); if (thumb) card.querySelector('.photo img').src = thumb;
-      card.querySelector('.cat').textContent = p.category || '';
-      card.querySelector('.name').textContent = p.name;
-      card.querySelector('.model').textContent = p.model || '';
-      if (p.price) card.querySelector('.price').textContent = '₹' + p.price;
-      card.querySelector('button').addEventListener('click', function(){
-        if (!confirm('Remove "' + p.name + '" from the catalogue?')) return;
-        status('Removing…');
-        getParts().then(function(cur){
-          cur.list.splice(i, 1);
-          return putParts(cur.list, cur.sha, 'Remove part: ' + p.name).then(function(){ return cur.list; });
-        }).then(function(list){ parts = list; drawParts(); status('Removed. The catalogue updates in about a minute.'); })
-          .catch(function(e){ status('Could not remove: ' + e.message); });
-      });
-      grid.appendChild(card);
+  function uploadPhoto(file, name, idx){
+    return shrink(file).then(function(b64){
+      var path = 'photos/' + slug(name) + '-' + Date.now() + '-' + (idx||0) + '.jpg';
+      return gh(path, { method: 'PUT', body: JSON.stringify(
+        { message: 'Add photo: ' + name, branch: BRANCH, content: b64 }) })
+        .then(function(){ return path; });
     });
   }
+  function findGroup(data, name){
+    return data.groups.filter(function(g){ return g.name.toLowerCase() === name.toLowerCase(); })[0];
+  }
+  function findBike(group, name){
+    return (group.bikes||[]).filter(function(b){ return b.name.toLowerCase() === name.toLowerCase(); })[0];
+  }
 
-  document.getElementById('addBtn').addEventListener('click', function(){
-    var name = document.getElementById('name').value.trim();
-    if (!name) { alert('Please enter the part name first.'); return; }
-    if (!token()) { alert('Save your Graphix access key first (top of this page).'); return; }
-    var part = { name: name,
-                 model: document.getElementById('model').value.trim(),
-                 category: document.getElementById('category').value,
-                 price: document.getElementById('price').value.trim(),
-                 photo: '', photos: [] };
-    var btn = document.getElementById('addBtn'); btn.disabled = true;
-    status('Saving… keep this page open.');
-    var photoStep = Promise.resolve();
-    photoFiles.forEach(function(file, idx){
-      photoStep = photoStep.then(function(){ return shrink(file); }).then(function(b64){
-        var path = 'photos/' + slug(name) + '-' + Date.now() + '-' + idx + '.jpg';
-        return gh(path, { method: 'PUT', body: JSON.stringify(
-          { message: 'Add photo: ' + name, branch: BRANCH, content: b64 }) })
-          .then(function(){ part.photos.push(path); part.photo = part.photos[0]; });
+  function fillGroups(sel){
+    var keep = sel.value; sel.innerHTML = '';
+    DATA.groups.forEach(function(g){
+      var o = document.createElement('option'); o.value = g.name; o.textContent = g.name; sel.appendChild(o);
+    });
+    if (keep) sel.value = keep;
+  }
+  function fillBikes(groupSel, bikeSel){
+    var g = findGroup(DATA, groupSel.value || '');
+    var keep = bikeSel.value; bikeSel.innerHTML = '';
+    ((g && g.bikes) || []).forEach(function(b){
+      var o = document.createElement('option'); o.value = b.name; o.textContent = b.name; bikeSel.appendChild(o);
+    });
+    if (keep) bikeSel.value = keep;
+  }
+  function syncPartBikeName(){
+    var g = document.getElementById('partGroup').value;
+    var b = document.getElementById('partBike').value;
+    if (g && b) document.getElementById('partBikeName').value = g + ' ' + b;
+  }
+  function drawAll(){
+    ['bikeGroup','colourGroup','partGroup'].forEach(function(id){ fillGroups(document.getElementById(id)); });
+    fillBikes(document.getElementById('colourGroup'), document.getElementById('colourBike'));
+    fillBikes(document.getElementById('partGroup'), document.getElementById('partBike'));
+    syncPartBikeName();
+    var tree = document.getElementById('tree');
+    document.getElementById('empty').style.display = DATA.groups.length ? 'none' : 'block';
+    tree.style.display = DATA.groups.length ? 'block' : 'none';
+    tree.innerHTML = '';
+    DATA.groups.forEach(function(g){
+      var gd = document.createElement('div'); gd.className = 'g';
+      gd.innerHTML = esc(g.name) + '<button type="button">Remove group</button>';
+      gd.querySelector('button').addEventListener('click', function(){
+        if (!confirm('Remove group "' + g.name + '" with all its bikes and parts?')) return;
+        update('Remove group: ' + g.name, function(data){
+          data.groups = data.groups.filter(function(x){ return x.name !== g.name; });
+        }).catch(function(){});
+      });
+      tree.appendChild(gd);
+      (g.bikes || []).forEach(function(b){
+        var bd = document.createElement('div'); bd.className = 'b';
+        bd.innerHTML = esc(b.name) + '<button type="button">Remove bike</button>';
+        bd.querySelector('button').addEventListener('click', function(){
+          if (!confirm('Remove bike "' + b.name + '" with its colours and parts?')) return;
+          update('Remove bike: ' + b.name, function(data){
+            var gg = findGroup(data, g.name); if (!gg) return;
+            gg.bikes = gg.bikes.filter(function(x){ return x.name !== b.name; });
+          }).catch(function(){});
+        });
+        tree.appendChild(bd);
+        (b.colours || []).forEach(function(c){
+          var cd = document.createElement('div'); cd.className = 'c';
+          cd.innerHTML = 'Colour: ' + esc(c.name) + '<button type="button">Remove</button>';
+          cd.querySelector('button').addEventListener('click', function(){
+            if (!confirm('Remove colour "' + c.name + '"?')) return;
+            update('Remove colour: ' + c.name, function(data){
+              var gg = findGroup(data, g.name); if (!gg) return;
+              var bb = findBike(gg, b.name); if (!bb) return;
+              bb.colours = bb.colours.filter(function(x){ return x.name !== c.name; });
+            }).catch(function(){});
+          });
+          tree.appendChild(cd);
+        });
+        (b.parts || []).forEach(function(p, pi){
+          var pd = document.createElement('div'); pd.className = 'p';
+          pd.innerHTML = esc(p.number ? p.number + ' — ' : '') + esc(p.name) +
+            (p.mrp ? ' · MRP ₹' + esc(p.mrp) : '') + '<button type="button">Remove</button>';
+          pd.querySelector('button').addEventListener('click', function(){
+            if (!confirm('Remove part "' + p.name + '"?')) return;
+            update('Remove part: ' + p.name, function(data){
+              var gg = findGroup(data, g.name); if (!gg) return;
+              var bb = findBike(gg, b.name); if (!bb) return;
+              bb.parts.splice(pi, 1);
+            }).catch(function(){});
+          });
+          tree.appendChild(pd);
+        });
       });
     });
-    photoStep.then(getParts).then(function(cur){
-        cur.list.push(part);
-        return putParts(cur.list, cur.sha, 'Add part: ' + name).then(function(){ return cur.list; });
-      }).then(function(list){
-        parts = list; drawParts();
-        status('Saved. "' + name + '" will show in the catalogue in about a minute.');
-        ['name','model','price'].forEach(function(id){ document.getElementById(id).value = ''; });
-        photoInput.value = ''; photoFiles = []; previewImg.style.display = 'none';
-      }).catch(function(e){
-        status('Could not save: ' + e.message + ' — check the key and try again.');
-      }).then(function(){ btn.disabled = false; });
+  }
+  document.getElementById('colourGroup').addEventListener('change', function(){
+    fillBikes(this, document.getElementById('colourBike'));
+  });
+  document.getElementById('partGroup').addEventListener('change', function(){
+    fillBikes(this, document.getElementById('partBike')); syncPartBikeName();
+  });
+  document.getElementById('partBike').addEventListener('change', syncPartBikeName);
+
+  document.getElementById('addGroupBtn').addEventListener('click', function(){
+    var name = document.getElementById('groupName').value.trim();
+    if (!name) { alert('Please enter the company name first.'); return; }
+    if (findGroup(DATA, name)) { alert('"' + name + '" group is already there.'); return; }
+    update('Add group: ' + name, function(data){
+      if (!findGroup(data, name)) data.groups.push({ name: name, bikes: [] });
+    }).then(function(){ document.getElementById('groupName').value = ''; }).catch(function(){});
+  });
+
+  document.getElementById('addBikeBtn').addEventListener('click', function(){
+    var group = document.getElementById('bikeGroup').value;
+    var name = document.getElementById('bikeName').value.trim();
+    var file = document.getElementById('bikePhoto').files[0];
+    if (!group) { alert('Add a company group first (step 1).'); return; }
+    if (!name) { alert('Please enter the bike name first.'); return; }
+    if (!token()) { alert('Save your Graphix access key first (top of this page).'); return; }
+    status('Saving… keep this page open.');
+    (file ? uploadPhoto(file, group + ' ' + name) : Promise.resolve(''))
+      .then(function(path){
+        return update('Add bike: ' + name, function(data){
+          var g = findGroup(data, group);
+          if (!g) { g = { name: group, bikes: [] }; data.groups.push(g); }
+          var b = findBike(g, name);
+          if (!b) { b = { name: name, img: path, colours: [], parts: [] }; g.bikes.push(b); }
+          else if (path) b.img = path;
+        });
+      }).then(function(){
+        document.getElementById('bikeName').value = '';
+        document.getElementById('bikePhoto').value = '';
+      }).catch(function(e){ status('Could not save: ' + e.message); });
+  });
+
+  document.getElementById('addColourBtn').addEventListener('click', function(){
+    var group = document.getElementById('colourGroup').value;
+    var bike = document.getElementById('colourBike').value;
+    var name = document.getElementById('colourName').value.trim();
+    var file = document.getElementById('colourPhoto').files[0];
+    if (!group || !bike) { alert('Add the group and bike first (steps 1 and 2).'); return; }
+    if (!name) { alert('Please enter the colour name first.'); return; }
+    if (!token()) { alert('Save your Graphix access key first (top of this page).'); return; }
+    status('Saving… keep this page open.');
+    (file ? uploadPhoto(file, bike + ' ' + name) : Promise.resolve(''))
+      .then(function(path){
+        return update('Add colour: ' + bike + ' ' + name, function(data){
+          var g = findGroup(data, group); if (!g) return;
+          var b = findBike(g, bike); if (!b) return;
+          b.colours = b.colours || [];
+          var c = b.colours.filter(function(x){ return x.name.toLowerCase() === name.toLowerCase(); })[0];
+          if (!c) b.colours.push({ name: name, img: path || b.img || '' });
+          else if (path) c.img = path;
+        });
+      }).then(function(){
+        document.getElementById('colourName').value = '';
+        document.getElementById('colourPhoto').value = '';
+      }).catch(function(e){ status('Could not save: ' + e.message); });
+  });
+
+  document.getElementById('addPartBtn').addEventListener('click', function(){
+    var group = document.getElementById('partGroup').value;
+    var bike = document.getElementById('partBike').value;
+    var number = document.getElementById('partNumber').value.trim();
+    var name = document.getElementById('partName').value.trim();
+    var bikeName = document.getElementById('partBikeName').value.trim();
+    var mrp = document.getElementById('partMrp').value.trim();
+    var files = Array.prototype.slice.call(document.getElementById('partPhotos').files || []);
+    if (!group || !bike) { alert('Add the group and bike first (steps 1 and 2).'); return; }
+    if (!number) { alert('Please enter the part number.'); return; }
+    if (!name) { alert('Please enter the part name.'); return; }
+    if (!bikeName) { alert('Please enter the bike name.'); return; }
+    if (!mrp) { alert('Please enter the MRP.'); return; }
+    if (!files.length) { alert('Please choose at least one part photo.'); return; }
+    if (!token()) { alert('Save your Graphix access key first (top of this page).'); return; }
+    var btn = document.getElementById('addPartBtn'); btn.disabled = true;
+    status('Saving… keep this page open.');
+    var photos = [], step = Promise.resolve();
+    files.forEach(function(file, idx){
+      step = step.then(function(){ return uploadPhoto(file, name, idx); })
+                 .then(function(path){ photos.push(path); });
+    });
+    step.then(function(){
+      return update('Add part: ' + number + ' ' + name, function(data){
+        var g = findGroup(data, group); if (!g) return;
+        var b = findBike(g, bike); if (!b) return;
+        b.parts = b.parts || [];
+        b.parts.push({ number: number, name: name, bike: bikeName, mrp: mrp, photos: photos });
+      });
+    }).then(function(){
+      ['partNumber','partName','partMrp'].forEach(function(id){ document.getElementById(id).value = ''; });
+      document.getElementById('partPhotos').value = '';
+    }).catch(function(e){ status('Could not save: ' + e.message + ' — check the key and try again.'); })
+      .then(function(){ btn.disabled = false; });
   });
 
   refreshKeyState();
   fetch('parts.json?t=' + Date.now(), {cache: 'no-store'})
-    .then(function(r){ return r.ok ? r.json() : []; })
-    .then(function(list){ if (Array.isArray(list)) { parts = list; drawParts(); } })
-    .catch(function(){});
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(data){ DATA = normalize(data); drawAll(); })
+    .catch(function(){ drawAll(); });
 </script>
 </body>
 </html>
