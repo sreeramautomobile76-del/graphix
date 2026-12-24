@@ -72,8 +72,8 @@
   </div>
 
   <div class="card">
-    <label for="photo">Part photo</label>
-    <input id="photo" type="file" accept="image/*">
+    <label for="photo">Part photos (4-5 sides — customers can swipe to turn the part)</label>
+    <input id="photo" type="file" accept="image/*" multiple>
     <img id="photoPreview" alt="Photo preview">
 
     <label for="name">Part name *</label>
@@ -81,7 +81,8 @@
     <div class="hint">Use a clear name — customers will search by this name.</div>
 
     <label for="model">Bike model</label>
-    <input id="model" type="text" placeholder="e.g. Splendor Plus / Super XL">
+    <input id="model" type="text" list="models" placeholder="e.g. Splendor / Activa / Pulsar">
+    <datalist id="models"><option value="Splendor"><option value="Activa"><option value="Pulsar"></datalist>
 
     <label for="category">Category</label>
     <select id="category">
@@ -108,7 +109,7 @@
 <script>
   var OWNER = 'sreeramautomobile76-del', REPO = 'graphix', BRANCH = 'main';
   var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/';
-  var photoFile = null, parts = [];
+  var photoFiles = [], parts = [];
 
   function token(){ return localStorage.getItem('graphix_key') || ''; }
   function status(msg){ document.getElementById('status').textContent = msg; }
@@ -174,9 +175,9 @@
   var photoInput = document.getElementById('photo');
   var previewImg = document.getElementById('photoPreview');
   photoInput.addEventListener('change', function(){
-    photoFile = photoInput.files[0] || null;
-    if (!photoFile) return;
-    previewImg.src = URL.createObjectURL(photoFile);
+    photoFiles = Array.prototype.slice.call(photoInput.files || []);
+    if (!photoFiles.length) return;
+    previewImg.src = URL.createObjectURL(photoFiles[0]);
     previewImg.style.display = 'block';
   });
 
@@ -185,11 +186,11 @@
     document.getElementById('empty').style.display = parts.length ? 'none' : 'block';
     parts.forEach(function(p, i){
       var card = document.createElement('div'); card.className = 'part';
-      card.innerHTML = '<div class="photo">' + (p.photo ? '<img alt="">' : 'No photo') + '</div>' +
+      card.innerHTML = '<div class="photo">' + ((p.photo || (p.photos && p.photos.length)) ? '<img alt="">' : 'No photo') + '</div>' +
         '<div class="body"><div class="cat"></div><div class="name"></div>' +
         '<div class="model"></div>' + (p.price ? '<div class="price"></div>' : '') +
         '<button type="button" class="btn" style="background:#fff;color:#e0232a;border:1.5px solid #e0232a;padding:10px;">Remove</button></div>';
-      if (p.photo) card.querySelector('.photo img').src = p.photo;
+      var thumb = p.photo || (p.photos && p.photos[0]); if (thumb) card.querySelector('.photo img').src = thumb;
       card.querySelector('.cat').textContent = p.category || '';
       card.querySelector('.name').textContent = p.name;
       card.querySelector('.model').textContent = p.model || '';
@@ -215,15 +216,18 @@
                  model: document.getElementById('model').value.trim(),
                  category: document.getElementById('category').value,
                  price: document.getElementById('price').value.trim(),
-                 photo: '' };
+                 photo: '', photos: [] };
     var btn = document.getElementById('addBtn'); btn.disabled = true;
     status('Saving… keep this page open.');
-    var photoStep = photoFile ? shrink(photoFile).then(function(b64){
-        var path = 'photos/' + slug(name) + '-' + Date.now() + '.jpg';
+    var photoStep = Promise.resolve();
+    photoFiles.forEach(function(file, idx){
+      photoStep = photoStep.then(function(){ return shrink(file); }).then(function(b64){
+        var path = 'photos/' + slug(name) + '-' + Date.now() + '-' + idx + '.jpg';
         return gh(path, { method: 'PUT', body: JSON.stringify(
           { message: 'Add photo: ' + name, branch: BRANCH, content: b64 }) })
-          .then(function(){ part.photo = path; });
-      }) : Promise.resolve();
+          .then(function(){ part.photos.push(path); part.photo = part.photos[0]; });
+      });
+    });
     photoStep.then(getParts).then(function(cur){
         cur.list.push(part);
         return putParts(cur.list, cur.sha, 'Add part: ' + name).then(function(){ return cur.list; });
@@ -231,7 +235,7 @@
         parts = list; drawParts();
         status('Saved. "' + name + '" will show in the catalogue in about a minute.');
         ['name','model','price'].forEach(function(id){ document.getElementById(id).value = ''; });
-        photoInput.value = ''; photoFile = null; previewImg.style.display = 'none';
+        photoInput.value = ''; photoFiles = []; previewImg.style.display = 'none';
       }).catch(function(e){
         status('Could not save: ' + e.message + ' — check the key and try again.');
       }).then(function(){ btn.disabled = false; });

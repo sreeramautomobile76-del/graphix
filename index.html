@@ -6,246 +6,210 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GRAPHIX — Bike Fiber Parts Catalogue | Kamal Motors, Madurai</title>
-<meta name="description" content="GRAPHIX Since 2020 — bike fiber / plastic body parts catalogue by Kamal Motors, Madurai. Browse the catalogue and order on WhatsApp.">
+<title>GRAPHIX — Fiber Parts</title>
+<meta name="description" content="GRAPHIX fiber parts catalogue. Choose your bike, see the parts, order on WhatsApp.">
 <link rel="icon" type="image/png" href="favicon.png">
 <style>
-  :root{
-    --black:#111; --red:#e0232a; --blue:#2b6cb0; --green:#25d366;
-    --bg:#fbfbfc; --card:#fff; --muted:#666; --line:#e5e5e8;
-  }
-  *{box-sizing:border-box; margin:0; padding:0;}
-  body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--black);}
-  a{text-decoration:none; color:inherit;}
-  .wrap{max-width:1080px; margin:0 auto; padding:0 16px;}
-
-  header{position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--line);}
-  .head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0;}
-  .head img.logo{height:46px; width:auto; display:block;}
-  .head .call{background:var(--black); color:#fff; padding:10px 16px; border-radius:999px; font-weight:700; font-size:14px; white-space:nowrap;}
-  .head .call span{color:#ffb3b6;}
-
-  .hero{background:#fff; color:var(--black); padding:56px 0 48px; border-bottom:1px solid var(--line);}
-  .hero .tag{display:inline-block; background:#fff; color:var(--red); border:1.5px solid var(--red); font-size:12px; font-weight:800; letter-spacing:1.5px; padding:5px 12px; border-radius:999px; text-transform:uppercase;}
-  .hero h1{font-size:clamp(28px,6vw,46px); line-height:1.12; margin:16px 0 10px;}
-  .hero h1 .x{color:var(--red);}
-  .hero p{color:var(--muted); font-size:16px; max-width:620px; line-height:1.55;}
-  .hero .btns{display:flex; flex-wrap:wrap; gap:12px; margin-top:22px;}
-  .btn{display:inline-flex; align-items:center; gap:8px; padding:13px 22px; border-radius:999px; font-weight:800; font-size:15px;}
-  .btn.wa{background:var(--green); color:#07351a;}
-  .btn.ghost{border:1.5px solid var(--black); color:var(--black); background:#fff;}
-  .hero .points{display:flex; flex-wrap:wrap; gap:10px 26px; margin-top:30px; padding-top:22px; border-top:1px solid var(--line); color:var(--muted); font-size:14px;}
-  .hero .points b{color:var(--black);}
-
-  section{padding:38px 0;}
-  h2{font-size:24px; margin-bottom:6px;}
-  h2 .x{color:var(--red);}
-  .sub{color:var(--muted); font-size:15px; margin-bottom:20px; line-height:1.5;}
-
-  .search{display:flex; gap:10px; margin-bottom:14px;}
-  .search input{flex:1; padding:13px 16px; border:1.5px solid var(--line); border-radius:12px; font-size:16px; background:#fff; outline:none;}
-  .search input:focus{border-color:var(--red);}
-  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:22px;}
-  .chip{padding:8px 16px; border-radius:999px; border:1.5px solid var(--line); background:#fff; font-size:14px; font-weight:600; cursor:pointer;}
-  .chip.on{background:var(--black); color:#fff; border-color:var(--black);}
-
-  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px;}
-  .part{background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column;}
-  .part .photo{aspect-ratio:4/3; background:#ececef; display:flex; align-items:center; justify-content:center; color:#9a9aa2; font-size:14px;}
-  .part .photo img{width:100%; height:100%; object-fit:cover; display:block;}
-  .part .body{padding:14px 16px 16px; display:flex; flex-direction:column; gap:4px; flex:1;}
-  .part .cat{font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--red);}
-  .part .name{font-size:17px; font-weight:800; line-height:1.3;}
-  .part .model{color:var(--muted); font-size:14px;}
-  .part .price{font-size:16px; font-weight:800; margin-top:4px;}
-  .part .order{margin-top:auto; padding-top:12px;}
-  .part .order a{display:block; text-align:center; background:var(--green); color:#07351a; font-weight:800; padding:11px; border-radius:10px; font-size:15px;}
-
-  .empty{background:#fff; border:2px dashed #cfcfd6; border-radius:16px; padding:44px 22px; text-align:center;}
-  .empty .big{font-size:20px; font-weight:800; margin-bottom:8px;}
-  .empty p{color:var(--muted); line-height:1.6; max-width:520px; margin:0 auto 18px;}
-
-  .steps{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px;}
-  .step{background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px;}
-  .step .no{width:38px; height:38px; border-radius:50%; background:#fff; border:1.5px solid var(--red); color:var(--red); font-weight:900; display:flex; align-items:center; justify-content:center; font-size:18px; margin-bottom:12px;}
-  .step h3{font-size:17px; margin-bottom:6px;}
-  .step p{color:var(--muted); font-size:14.5px; line-height:1.55;}
-
-  .contact{background:#fff; color:var(--black); border:1px solid var(--line); border-radius:20px; padding:30px 26px; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px;}
-  .contact h3{font-size:13px; letter-spacing:1.5px; text-transform:uppercase; color:var(--red); margin-bottom:10px;}
-  .contact p{line-height:1.65; color:#333; font-size:15.5px;}
-  .contact a.big{font-size:22px; font-weight:900; color:var(--black);}
-  .contact .btn{margin-top:14px;}
-
-  footer{padding:26px 0 96px; text-align:center; color:var(--muted); font-size:13.5px; line-height:1.7;}
-  footer img{height:38px; margin-bottom:8px;}
-  footer .admin{color:#aaa; font-size:12.5px;}
-
-  .float-wa{position:fixed; right:16px; bottom:16px; z-index:30; background:var(--green); color:#07351a; font-weight:900; padding:15px 22px; border-radius:999px; box-shadow:0 8px 24px rgba(0,0,0,.28); font-size:16px;}
-  @media (max-width:560px){
-    .head img.logo{height:38px;}
-    .head .call{padding:9px 13px; font-size:13px;}
-    .hero{padding:32px 0 30px;}
+  :root{--black:#111;--red:#e0232a;--green:#25d366;--muted:#777;--line:#ececef}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#fff;color:var(--black);overflow-x:hidden}
+  img{user-select:none;-webkit-user-drag:none}
+  header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .head{max-width:1200px;margin:0 auto;padding:8px 18px;display:flex;align-items:center;justify-content:space-between}
+  .head img{height:44px;width:auto;cursor:pointer}
+  .head a{text-decoration:none;font-weight:800;font-size:14px;color:#128c4a}
+  main{max-width:1200px;margin:0 auto;padding:0 18px}
+  .view{display:none;animation:fade .45s ease}
+  .view.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .hint{text-align:center;color:var(--muted);font-size:14px;letter-spacing:2px;text-transform:uppercase;margin:34px 0 6px}
+  .bikes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px 0 50px}
+  .bike-card{cursor:pointer;text-align:center;padding:18px 8px 8px;border-radius:22px;transition:transform .35s ease,box-shadow .35s ease}
+  .bike-card:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(0,0,0,.08)}
+  .bike-card img{width:100%;aspect-ratio:3/2;object-fit:contain}
+  .bike-card h2{font-size:22px;font-weight:900}
+  .bike-card p{color:var(--muted);font-size:13px;margin-top:2px}
+  .stage{display:flex;align-items:center;min-height:calc(100vh - 150px)}
+  .stage-bike{flex:1 1 100%;text-align:center;cursor:pointer;transition:flex-basis .7s cubic-bezier(.22,1,.36,1)}
+  .stage-bike img{width:min(920px,94%);transition:width .7s cubic-bezier(.22,1,.36,1)}
+  .stage-bike h2{font-size:clamp(28px,5vw,52px);font-weight:900}
+  .stage-bike .tap{color:var(--red);font-weight:800;font-size:14px;letter-spacing:2px;text-transform:uppercase;margin-top:8px;animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+  .stage.open .stage-bike{flex-basis:52%;cursor:default}
+  .stage.open .stage-bike img{width:min(620px,96%)}
+  .stage.open .tap{display:none}
+  .curve-wrap{flex:0 0 0;opacity:0;overflow:hidden;transition:flex-basis .7s cubic-bezier(.22,1,.36,1),opacity .5s ease .15s}
+  .stage.open .curve-wrap{flex-basis:48%;opacity:1}
+  .curve{height:min(74vh,720px);overflow-y:auto;scroll-snap-type:y proximity;padding:38vh 10px;scrollbar-width:none}
+  .curve::-webkit-scrollbar{display:none}
+  .part{scroll-snap-align:center;width:min(300px,78%);margin:0 auto 26px;cursor:pointer;text-align:center;will-change:transform}
+  .part img{width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:18px}
+  .part h3{font-size:17px;font-weight:900;margin-top:6px}
+  .part .price{color:var(--muted);font-weight:700;font-size:14px}
+  .sample-tag{display:inline-block;background:#fff3f3;color:var(--red);border:1px solid #ffd7d9;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;border-radius:99px;padding:3px 10px;margin-top:4px}
+  .back{background:none;border:none;font:inherit;font-weight:800;font-size:15px;cursor:pointer;padding:18px 0 0}
+  .detail{max-width:760px;margin:0 auto;padding-bottom:60px;text-align:center}
+  .detail .viewer{touch-action:pan-y;cursor:grab}
+  .detail .viewer img{width:100%;max-height:58vh;object-fit:contain;border-radius:22px}
+  .dots{display:flex;gap:7px;justify-content:center;margin:14px 0}
+  .dots span{width:8px;height:8px;border-radius:99px;background:#ddd;transition:all .25s}
+  .dots span.on{background:var(--red);width:24px}
+  .detail h2{font-size:clamp(26px,5vw,40px);font-weight:900}
+  .detail .model{color:var(--muted);margin-top:4px}
+  .detail .price{font-size:24px;font-weight:900;margin:12px 0 20px}
+  .wa-btn{display:inline-block;background:var(--green);color:#fff;text-decoration:none;font-weight:900;font-size:17px;padding:16px 34px;border-radius:99px;box-shadow:0 14px 30px rgba(37,211,102,.35)}
+  .swipe-hint{color:var(--muted);font-size:13px;margin-top:6px}
+  footer{border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:13px;line-height:1.8;padding:26px 18px 40px}
+  footer a{color:var(--black);font-weight:700;text-decoration:none}
+  @media(max-width:760px){
+    .head img{height:36px}
+    .bikes{grid-template-columns:1fr;gap:0;padding-bottom:30px}
+    .stage{flex-direction:column;min-height:0}
+    .stage-bike{width:100%}
+    .stage.open .stage-bike{flex-basis:auto}
+    .stage.open .stage-bike img{width:min(420px,92%)}
+    .curve-wrap{width:100%}
+    .stage.open .curve-wrap{flex-basis:auto}
+    .curve{height:62vh;padding:24vh 6px}
+    .part{width:min(250px,72%)}
   }
 </style>
 </head>
 <body>
-
-<header>
-  <div class="wrap head">
-    <img class="logo" src="logo.jpg" alt="GRAPHIX Since 2020">
-    <a class="call" href="tel:+919626261852">Call <span>96262 61852</span></a>
-  </div>
-</header>
-
-<div class="hero">
-  <div class="wrap">
-    <span class="tag">Bike Fiber Parts</span>
-    <h1>GRAPHIX Fiber Parts<br>Catalogue<span class="x">.</span></h1>
-    <p>Fiber and plastic body parts for two-wheelers — mudguards, side panels, tail panels, visors and fairings. Find your part and order directly on WhatsApp.</p>
-    <div class="btns">
-      <a class="btn wa" href="https://wa.me/919626261852?text=Hello%2C%20I%20need%20a%20GRAPHIX%20fiber%20part." target="_blank" rel="noopener">Order on WhatsApp</a>
-      <a class="btn ghost" href="#catalogue">View Catalogue</a>
-    </div>
-    <div class="points">
-      <span><b>Since 2020</b> brand</span>
-      <span><b>Kamal Motors</b>, Madurai</span>
-      <span>Order on <b>WhatsApp</b></span>
-    </div>
-  </div>
-</div>
-
-<section id="catalogue">
-  <div class="wrap">
-    <h2>Parts Catalogue<span class="x">.</span></h2>
-    <p class="sub">Search by part name or bike model. Found your part? Tap the button below it to order on WhatsApp.</p>
-
-    <div class="search">
-      <input id="q" type="search" placeholder="Search part or bike model… (e.g. mudguard, Splendor)">
-    </div>
-    <div class="chips" id="chips"></div>
-
-    <div class="grid" id="grid"></div>
-    <div class="empty" id="empty">
-      <div class="big">Parts coming soon</div>
-      <p>Part photos and names are being added to the catalogue. Until then, send us the part you need on WhatsApp — we will confirm availability.</p>
-      <a class="btn wa" href="https://wa.me/919626261852?text=Hello%2C%20I%20need%20this%20fiber%20part%3A%20" target="_blank" rel="noopener">Ask for a Part on WhatsApp</a>
-    </div>
-  </div>
-</section>
-
-<section style="padding-top:0;">
-  <div class="wrap">
-    <h2>How to Order<span class="x">?</span></h2>
-    <p class="sub">Three easy steps — no online payment, no hassle.</p>
-    <div class="steps">
-      <div class="step"><div class="no">1</div><h3>Choose your part</h3><p>Find the fiber part for your bike in the catalogue, or search by name.</p></div>
-      <div class="step"><div class="no">2</div><h3>Message on WhatsApp</h3><p>Tap the part's button — WhatsApp opens with the part name already filled in. Just press send.</p></div>
-      <div class="step"><div class="no">3</div><h3>Confirm your order</h3><p>We will confirm stock and price. Then pick it up from the shop or arrange delivery.</p></div>
-    </div>
-  </div>
-</section>
-
-<section style="padding-top:0;">
-  <div class="wrap">
-    <div class="contact">
-      <div>
-        <h3>Call / WhatsApp</h3>
-        <a class="big" href="tel:+919626261852">96262 61852</a>
-        <br>
-        <a class="btn wa" href="https://wa.me/919626261852?text=Hello%2C%20I%20need%20a%20GRAPHIX%20fiber%20part." target="_blank" rel="noopener">Chat on WhatsApp</a>
+<header><div class="head">
+  <img src="logo.jpg" alt="GRAPHIX Since 2020" onclick="show('home')">
+  <a href="https://wa.me/919626261852" target="_blank" rel="noopener">WhatsApp Order</a>
+</div></header>
+<main>
+  <section id="home" class="view on">
+    <p class="hint">Choose your bike</p>
+    <div class="bikes" id="bikeList"></div>
+  </section>
+  <section id="bikeView" class="view">
+    <button class="back" onclick="show('home')">← All Bikes</button>
+    <div class="stage" id="stage">
+      <div class="stage-bike" id="stageBike">
+        <img id="stageImg" alt=""><h2 id="stageName"></h2>
+        <p class="tap">Tap the bike to see parts</p>
       </div>
-      <div>
-        <h3>Address</h3>
-        <p><b>Kamal Motors</b><br>Vandiyur Extension Zone,<br>Ramaswamy Nagar,<br>Madurai – 625020</p>
-      </div>
-      <div>
-        <h3>Email</h3>
-        <p><a href="mailto:kamalmotorsmdu@gmail.com">kamalmotorsmdu@gmail.com</a></p>
-      </div>
+      <div class="curve-wrap"><div class="curve" id="curve"></div></div>
     </div>
-  </div>
-</section>
-
+  </section>
+  <section id="partView" class="view">
+    <button class="back" onclick="show('bikeView')">← Parts</button>
+    <div class="detail">
+      <div class="viewer" id="viewer"><img id="detailImg" alt=""></div>
+      <div class="dots" id="dots"></div>
+      <p class="swipe-hint" id="swipeHint"></p>
+      <h2 id="detailName"></h2><p class="model" id="detailModel"></p>
+      <p class="price" id="detailPrice"></p>
+      <a class="wa-btn" id="detailWa" href="#" target="_blank" rel="noopener">Order on WhatsApp</a>
+    </div>
+  </section>
+</main>
 <footer>
-  <div class="wrap">
-    <img src="logo.jpg" alt="GRAPHIX Since 2020"><br>
-    GRAPHIX Since 2020 · Kamal Motors, Madurai<br>
-    <a class="admin" href="admin.html">Admin</a>
-  </div>
+  GRAPHIX Fiber Parts · Kamal Motors, Vandiyur Extension Zone, Ramaswamy Nagar, Madurai 625020<br>
+  <a href="tel:+919626261852">96262 61852</a> · <a href="mailto:kamalmotorsmdu@gmail.com">kamalmotorsmdu@gmail.com</a>
 </footer>
-
-<a class="float-wa" href="https://wa.me/919626261852?text=Hello%2C%20I%20need%20a%20GRAPHIX%20fiber%20part." target="_blank" rel="noopener">WhatsApp Order</a>
-
 <script>
-  // Parts live in parts.json next to this page (added from the Admin page).
-  // Each part: { name, model, category, price, photo }
-  var PARTS = [];
-
-  var CATEGORIES = ["All", "Mudguard", "Side Panel", "Tail Panel", "Visor", "Fairing", "Other"];
-  var activeCat = "All";
-
-  var chipsEl = document.getElementById('chips');
-  var gridEl  = document.getElementById('grid');
-  var emptyEl = document.getElementById('empty');
-  var qEl     = document.getElementById('q');
-
-  CATEGORIES.forEach(function(c){
-    var b = document.createElement('button');
-    b.className = 'chip' + (c === activeCat ? ' on' : '');
-    b.textContent = c;
-    b.onclick = function(){
-      activeCat = c;
-      chipsEl.querySelectorAll('.chip').forEach(function(x){ x.classList.remove('on'); });
-      b.classList.add('on');
-      render();
-    };
-    chipsEl.appendChild(b);
+var WA='919626261852';
+var BIKES=[
+ {name:'Splendor',sub:'Hero Splendor Plus',img:'bikes/splendor.jpg'},
+ {name:'Activa',sub:'Honda Activa',img:'bikes/activa.jpg'},
+ {name:'Pulsar',sub:'Bajaj Pulsar',img:'bikes/pulsar.jpg'}];
+var SAMPLE=[
+ {name:'Front Mudguard',price:'350',photos:['sample-parts/mudguard-1.jpg','sample-parts/mudguard-2.jpg','sample-parts/mudguard-3.jpg']},
+ {name:'Side Panel',price:'450',photos:['sample-parts/side-panel.jpg']},
+ {name:'Tail Panel',price:'550',photos:['sample-parts/tail-panel.jpg']},
+ {name:'Visor',price:'650',photos:['sample-parts/visor.jpg']},
+ {name:'Front Mudguard',price:'350',photos:['sample-parts/mudguard-2.jpg','sample-parts/mudguard-3.jpg','sample-parts/mudguard-1.jpg']},
+ {name:'Side Panel',price:'450',photos:['sample-parts/side-panel.jpg']},
+ {name:'Tail Panel',price:'550',photos:['sample-parts/tail-panel.jpg']}];
+var realParts=[],currentBike=null,currentPart=null,photoIdx=0;
+function show(id){document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.id===id)});window.scrollTo({top:0})}
+function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML}
+function partPhotos(p){return (p.photos&&p.photos.length)?p.photos:(p.photo?[p.photo]:[])}
+var bikeList=document.getElementById('bikeList');
+BIKES.forEach(function(b){
+  var c=document.createElement('div');c.className='bike-card';
+  c.innerHTML='<img alt=""><h2></h2><p></p>';
+  c.querySelector('img').src=b.img;c.querySelector('img').alt=b.sub;
+  c.querySelector('h2').textContent=b.name;c.querySelector('p').textContent=b.sub;
+  c.onclick=function(){openBike(b)};bikeList.appendChild(c);
+});
+function partsFor(bike){
+  var mine=realParts.filter(function(p){return (p.model||'').toLowerCase().indexOf(bike.name.toLowerCase())!==-1});
+  if(mine.length)return mine;
+  if(realParts.length)return realParts;
+  return SAMPLE.map(function(p){return{name:p.name,price:p.price,sample:true,model:bike.sub,photos:p.photos}});
+}
+function openBike(bike){
+  currentBike=bike;
+  document.getElementById('stage').classList.remove('open');
+  document.getElementById('stageImg').src=bike.img;
+  document.getElementById('stageImg').alt=bike.sub;
+  document.getElementById('stageName').textContent=bike.name;
+  var curve=document.getElementById('curve');curve.innerHTML='';
+  partsFor(bike).forEach(function(p){
+    var el=document.createElement('div');el.className='part';
+    var photos=partPhotos(p);
+    el.innerHTML=(photos.length?'<img alt="">':'')+'<h3></h3>'+
+      (p.price?'<p class="price">₹'+esc(p.price)+'</p>':'')+
+      (p.sample?'<span class="sample-tag">Sample</span>':'');
+    if(photos.length)el.querySelector('img').src=photos[0];
+    el.querySelector('h3').textContent=p.name;
+    el.onclick=function(){openPart(p)};
+    curve.appendChild(el);
   });
-
-  function waLink(part){
-    var text = 'Hello, I need this GRAPHIX part: ' + part.name +
-               (part.model ? ' (' + part.model + ')' : '');
-    return 'https://wa.me/919626261852?text=' + encodeURIComponent(text);
-  }
-
-  function render(){
-    var q = qEl.value.trim().toLowerCase();
-    var list = PARTS.filter(function(p){
-      if (activeCat !== 'All' && p.category !== activeCat) return false;
-      if (!q) return true;
-      return (p.name + ' ' + (p.model||'') + ' ' + (p.category||'')).toLowerCase().indexOf(q) !== -1;
-    });
-    gridEl.innerHTML = '';
-    list.forEach(function(p){
-      var card = document.createElement('div');
-      card.className = 'part';
-      card.innerHTML =
-        '<div class="photo">' + (p.photo ? '<img src="' + p.photo + '" alt="">' : 'Photo coming soon') + '</div>' +
-        '<div class="body">' +
-          '<div class="cat"></div><div class="name"></div><div class="model"></div>' +
-          (p.price ? '<div class="price">₹' + p.price + '</div>' : '') +
-          '<div class="order"><a target="_blank" rel="noopener">Order on WhatsApp</a></div>' +
-        '</div>';
-      card.querySelector('.cat').textContent = p.category || '';
-      card.querySelector('.name').textContent = p.name;
-      card.querySelector('.model').textContent = p.model || '';
-      card.querySelector('.order a').href = waLink(p);
-      gridEl.appendChild(card);
-    });
-    emptyEl.style.display = list.length ? 'none' : 'block';
-    if (!list.length && PARTS.length) {
-      emptyEl.querySelector('.big').textContent = 'Part not found';
-      emptyEl.querySelector('p').textContent = 'Try a different name, or send us the part name on WhatsApp — we will confirm availability.';
-    }
-  }
-
-  qEl.addEventListener('input', render);
-  render();
-  fetch('parts.json?t=' + Date.now(), {cache: 'no-store'})
-    .then(function(r){ return r.ok ? r.json() : []; })
-    .then(function(list){ if (Array.isArray(list)) { PARTS = list; render(); } })
-    .catch(function(){ /* catalogue stays in its coming-soon state */ });
+  curve.scrollTop=0;show('bikeView');requestAnimationFrame(arc);
+}
+document.getElementById('stageBike').onclick=function(){
+  document.getElementById('stage').classList.add('open');setTimeout(arc,720);
+};
+var curveEl=document.getElementById('curve'),arcQueued=false;
+function arc(){
+  arcQueued=false;
+  var mid=curveEl.getBoundingClientRect().top+curveEl.clientHeight/2;
+  curveEl.querySelectorAll('.part').forEach(function(el){
+    var r=el.getBoundingClientRect();
+    var d=(r.top+r.height/2-mid)/(curveEl.clientHeight/2);
+    var a=Math.min(1,Math.abs(d));
+    el.style.transform='translateX('+(-a*a*64)+'px) scale('+(1-a*0.16)+')';
+    el.style.opacity=1-a*0.45;
+  });
+}
+curveEl.addEventListener('scroll',function(){if(!arcQueued){arcQueued=true;requestAnimationFrame(arc)}},{passive:true});
+window.addEventListener('resize',arc);
+function openPart(p){
+  currentPart=p;photoIdx=0;
+  document.getElementById('detailName').textContent=p.name;
+  document.getElementById('detailModel').textContent=(p.model||(currentBike?currentBike.sub:''))+(p.sample?' · Sample part':'');
+  document.getElementById('detailPrice').textContent=p.price?'₹'+p.price:'';
+  var msg='Hello GRAPHIX, I want to order: '+p.name+(p.model?' ('+p.model+')':'')+(p.price?' — ₹'+p.price:'');
+  document.getElementById('detailWa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(msg);
+  drawPhoto();show('partView');
+}
+function drawPhoto(){
+  var photos=partPhotos(currentPart);
+  document.getElementById('detailImg').src=photos[photoIdx]||'';
+  var dots=document.getElementById('dots');dots.innerHTML='';
+  photos.forEach(function(_,i){var s=document.createElement('span');if(i===photoIdx)s.className='on';dots.appendChild(s)});
+  document.getElementById('swipeHint').textContent=photos.length>1?'Swipe / drag to turn the part':'';
+}
+var dragX=null,viewer=document.getElementById('viewer');
+viewer.addEventListener('pointerdown',function(e){dragX=e.clientX});
+viewer.addEventListener('pointerup',function(e){
+  if(dragX===null)return;
+  var dx=e.clientX-dragX;dragX=null;
+  var photos=partPhotos(currentPart);
+  if(photos.length<2||Math.abs(dx)<24)return;
+  photoIdx=(photoIdx+(dx<0?1:-1)+photos.length)%photos.length;
+  drawPhoto();
+});
+fetch('parts.json?t='+Date.now(),{cache:'no-store'})
+  .then(function(r){return r.ok?r.json():[]})
+  .then(function(list){if(Array.isArray(list))realParts=list})
+  .catch(function(){});
 </script>
 </body>
 </html>
