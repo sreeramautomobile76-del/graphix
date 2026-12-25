@@ -12,7 +12,8 @@
 <style>
   :root{--black:#111;--red:#e0232a;--green:#25d366;--muted:#777;--line:#ececef}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#fff;color:var(--black);overflow-x:hidden}
+  html,body{overflow-x:hidden;overscroll-behavior-x:none}
+  body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#fff;color:var(--black)}
   img{user-select:none;-webkit-user-drag:none}
   header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
   .head{max-width:1200px;margin:0 auto;padding:8px 18px;display:flex;align-items:center;justify-content:space-between}
@@ -48,15 +49,17 @@
   .bike-card h2{font-size:22px;font-weight:900}
   .bike-card p{color:var(--muted);font-size:13px;margin-top:2px}
   .empty{text-align:center;color:var(--muted);padding:70px 10px 90px;font-size:16px;line-height:1.7}
-  .stage{display:flex;align-items:center;min-height:calc(100vh - 150px)}
+  .stage{display:flex;align-items:center;min-height:calc(100vh - 150px);overflow:hidden}
   .stage-bike{flex:1 1 52%;text-align:center}
   .stage-bike .bike-name{font-size:15px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
   .stage-bike img{width:min(620px,96%)}
   .stage-bike h2{font-size:clamp(26px,4vw,44px);font-weight:900}
-  .curve-wrap{flex:1 1 48%;min-width:0}
-  .curve{height:min(74vh,720px);overflow-y:auto;scroll-snap-type:y proximity;padding:38vh 10px;scrollbar-width:none}
+  .curve-wrap{flex:1 1 48%;min-width:0;overflow:hidden}
+  /* Parts scroll up-down only: no sideways movement when dragged left/right. */
+  .curve{height:min(74vh,720px);overflow-x:hidden;overflow-y:auto;touch-action:pan-y;
+    overscroll-behavior:contain;scroll-snap-type:y proximity;padding:38vh 10px;scrollbar-width:none}
   .curve::-webkit-scrollbar{display:none}
-  .part{scroll-snap-align:center;width:min(300px,78%);margin:0 auto 26px;cursor:pointer;text-align:center;will-change:transform}
+  .part{scroll-snap-align:center;width:min(300px,78%);margin:0 auto 26px;cursor:pointer;text-align:center;will-change:transform;touch-action:pan-y}
   .part img{width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:18px}
   .part h3{font-size:17px;font-weight:900;margin-top:6px}
   .part .pnum{color:var(--muted);font-weight:700;font-size:13px}
@@ -327,7 +330,10 @@ function arc(){
     el.style.opacity=1-a*0.45;
   });
 }
-curveEl.addEventListener('scroll',function(){if(!arcQueued){arcQueued=true;requestAnimationFrame(arc)}},{passive:true});
+curveEl.addEventListener('scroll',function(){
+  if(curveEl.scrollLeft!==0)curveEl.scrollLeft=0;
+  if(!arcQueued){arcQueued=true;requestAnimationFrame(arc)}
+},{passive:true});
 window.addEventListener('resize',arc);
 function openPart(p){
   curPart=p;photoIdx=0;
