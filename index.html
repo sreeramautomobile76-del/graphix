@@ -21,7 +21,20 @@
   main{max-width:1200px;margin:0 auto;padding:0 18px}
   .view{display:none;animation:fade .45s ease}
   .view.on{display:block}
+  .view.no-anim{animation:none}
   @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  /* Bike flies from the tapped card to the side; parts slide into the curve. */
+  .fly-bike{position:fixed;z-index:40;pointer-events:none;object-fit:contain;margin:0;
+    transition:left .68s cubic-bezier(.22,.9,.26,1),top .68s cubic-bezier(.22,.9,.26,1),
+      width .68s cubic-bezier(.22,.9,.26,1),height .68s cubic-bezier(.22,.9,.26,1)}
+  .stage-in .bike-name,.stage-in h2{animation:nameIn .5s ease .38s both}
+  @keyframes nameIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .part.part-in{animation:partIn .55s cubic-bezier(.22,.9,.26,1) backwards}
+  @keyframes partIn{from{opacity:0;translate:76px 0}to{opacity:1;translate:0 0}}
+  @media(prefers-reduced-motion:reduce){
+    .view,.stage-in .bike-name,.stage-in h2,.part.part-in{animation:none}
+    .fly-bike{transition:none}
+  }
   .hint{text-align:center;color:var(--muted);font-size:14px;letter-spacing:2px;text-transform:uppercase;margin:34px 0 6px}
   .groups{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:22px 0 60px;max-width:900px;margin:0 auto}
   .group-card{cursor:pointer;text-align:center;padding:44px 10px;border:1px solid var(--line);border-radius:24px;transition:transform .35s ease,box-shadow .35s ease,border-color .35s}
@@ -204,14 +217,14 @@ function openGroup(g){
     if(b.img){c.querySelector('img').src=b.img;c.querySelector('img').alt=g.name+' '+b.name;}
     c.querySelector('h2').textContent=b.name;
     c.querySelector('p').textContent=g.name+' '+b.name;
-    c.onclick=function(){openBike(b)};list.appendChild(c);
+    c.onclick=function(){openBike(b,c)};list.appendChild(c);
   });
   show('bikesView');
 }
-function openBike(b){
+function openBike(b,cardEl){
   curBike=b;curColour=null;
   var colours=b.colours||[];
-  if(!colours.length){openParts(null);return;}
+  if(!colours.length){openParts(null,cardEl);return;}
   document.getElementById('coloursHint').textContent=b.name+' — Choose your colour';
   var list=document.getElementById('colourList');list.innerHTML='';
   colours.forEach(function(col){
@@ -221,11 +234,11 @@ function openBike(b){
       if(col.filter)im.style.filter=col.filter;}
     c.querySelector('h2').textContent=col.name;
     c.querySelector('p').textContent=b.name;
-    c.onclick=function(){openParts(col)};list.appendChild(c);
+    c.onclick=function(){openParts(col,c)};list.appendChild(c);
   });
   show('coloursView');
 }
-function openParts(col){
+function openParts(col,cardEl){
   curColour=col;
   partsBackTo=col?'coloursView':'bikesView';
   document.getElementById('partsBack').onclick=function(){show(partsBackTo)};
@@ -240,8 +253,9 @@ function openParts(col){
   document.getElementById('stage').style.display=parts.length?'flex':'none';
   document.getElementById('partsEmpty').style.display=parts.length?'none':'block';
   var curve=document.getElementById('curve');curve.innerHTML='';
-  parts.forEach(function(p){
-    var el=document.createElement('div');el.className='part';
+  parts.forEach(function(p,i){
+    var el=document.createElement('div');el.className='part part-in';
+    el.style.animationDelay=(0.30+i*0.07)+'s';
     var photos=partPhotos(p);
     el.innerHTML=(photos.length?'<img alt="">':'')+'<h3></h3>'+
       (p.number?'<p class="pnum">'+esc(p.number)+'</p>':'')+
@@ -252,7 +266,53 @@ function openParts(col){
     el.onclick=function(){openPart(p)};
     curve.appendChild(el);
   });
-  curve.scrollTop=0;show('partsView');requestAnimationFrame(arc);
+  curve.scrollTop=0;
+  var stage=document.getElementById('stage');
+  stage.classList.remove('stage-in');void stage.offsetWidth;stage.classList.add('stage-in');
+  var partsView=document.getElementById('partsView');
+  var cardImg=cardEl?cardEl.querySelector('img'):null;
+  var fromRect=cardImg?cardImg.getBoundingClientRect():null;
+  /* With a tapped card the bike itself flies to the side, so the page
+     fade would only fight it; without one (back button etc.) keep it. */
+  partsView.classList.toggle('no-anim',!!(fromRect&&img));
+  show('partsView');requestAnimationFrame(arc);
+  if(fromRect&&img)flyBike(fromRect,stageImg);
+  setTimeout(function(){
+    curve.querySelectorAll('.part-in').forEach(function(el){
+      el.classList.remove('part-in');el.style.animationDelay='';
+    });
+    arc();
+  },1400);
+}
+/* Animate a copy of the bike photo from the tapped card to its place
+   beside the parts curve, then hand over to the real stage image. */
+function flyBike(fromRect,stageImg){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  function start(){
+    var toRect=stageImg.getBoundingClientRect();
+    if(!toRect.width||!toRect.height)return;
+    var fly=document.createElement('img');
+    fly.className='fly-bike';fly.src=stageImg.src;fly.alt='';
+    fly.style.filter=stageImg.style.filter||'';
+    fly.style.left=fromRect.left+'px';fly.style.top=fromRect.top+'px';
+    fly.style.width=fromRect.width+'px';fly.style.height=fromRect.height+'px';
+    document.body.appendChild(fly);
+    stageImg.style.visibility='hidden';
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      fly.style.left=toRect.left+'px';fly.style.top=toRect.top+'px';
+      fly.style.width=toRect.width+'px';fly.style.height=toRect.height+'px';
+    })});
+    var done=false;
+    function finish(){
+      if(done)return;done=true;
+      stageImg.style.visibility='';
+      if(fly.parentNode)fly.parentNode.removeChild(fly);
+    }
+    fly.addEventListener('transitionend',finish);
+    setTimeout(finish,900);
+  }
+  if(stageImg.complete&&stageImg.naturalWidth)start();
+  else stageImg.addEventListener('load',start,{once:true});
 }
 var curveEl=document.getElementById('curve'),arcQueued=false;
 function arc(){
@@ -279,7 +339,7 @@ function openPart(p){
   document.getElementById('detailPrice').textContent=mrp?'MRP ₹'+mrp:'';
   var msg='Hello GRAPHIX, I want to order: '+(p.number?p.number+' — ':'')+p.name+' ('+bikeName+')'+(mrp?' — MRP ₹'+mrp:'');
   document.getElementById('detailWa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(msg);
-  drawPhoto();show('partView');
+  drawPhoto();document.getElementById('partsView').classList.remove('no-anim');show('partView');
 }
 function drawPhoto(){
   var photos=partPhotos(curPart);
