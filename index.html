@@ -68,12 +68,17 @@
     .head img{height:36px}
     .groups{grid-template-columns:repeat(2,1fr)}
     .bikes{grid-template-columns:1fr;gap:0;padding-bottom:30px}
-    .stage{flex-direction:column;min-height:0}
-    .stage-bike{width:100%;flex-basis:auto}
-    .stage-bike img{width:min(420px,92%)}
-    .curve-wrap{width:100%;flex-basis:auto}
-    .curve{height:62vh;padding:24vh 6px}
-    .part{width:min(250px,72%)}
+    /* Parts page on phone: same as desktop — bike on the side, only its
+       front half on screen, parts scrolling in a curve in front of it. */
+    .stage{flex-direction:row;align-items:center;min-height:calc(100dvh - 150px);margin:0 -18px;overflow:hidden}
+    .stage-bike{flex:0 0 44%;width:44%;text-align:left}
+    .stage-bike .bike-name{font-size:11px;letter-spacing:1px;padding-left:14px;line-height:1.5}
+    .stage-bike img{width:215%;max-width:none;transform:translateX(-54%)}
+    .stage-bike h2{display:none}
+    .curve-wrap{flex:1 1 56%;width:56%}
+    .curve{height:calc(100dvh - 160px);padding:30dvh 4px}
+    .part{width:min(195px,94%);margin-bottom:20px}
+    .part h3{font-size:15px}
   }
 </style>
 </head>
@@ -257,7 +262,8 @@ function arc(){
     var r=el.getBoundingClientRect();
     var d=(r.top+r.height/2-mid)/(curveEl.clientHeight/2);
     var a=Math.min(1,Math.abs(d));
-    el.style.transform='translateX('+(-a*a*64)+'px) scale('+(1-a*0.16)+')';
+    var bend=window.innerWidth<=760?30:64;
+    el.style.transform='translateX('+(-a*a*bend)+'px) scale('+(1-a*0.16)+')';
     el.style.opacity=1-a*0.45;
   });
 }
