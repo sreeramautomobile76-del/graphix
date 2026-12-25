@@ -46,11 +46,22 @@
   .group-card:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(0,0,0,.08);border-color:#ffd7d9}
   .group-card h2{font-size:clamp(22px,3.4vw,34px);font-weight:900;letter-spacing:1px;text-transform:uppercase}
   .group-card p{color:var(--muted);font-size:13px;margin-top:6px}
-  .bikes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px 0 50px}
-  .bike-card{cursor:pointer;text-align:center;padding:18px 8px 8px;border-radius:22px;transition:transform .35s ease,box-shadow .35s ease}
+  /* Desktop: bikes (and colours) in one row of large photos that
+     scrolls left-right, like the sample design photo. The row runs
+     edge to edge; only this row scrolls sideways, the page itself
+     still cannot pan. Phone layout below is unchanged. */
+  .bikes{display:flex;gap:26px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;width:100vw;margin-left:calc(50% - 50vw);
+    padding:16px max(18px,calc((100vw - 1200px)/2 + 18px)) 56px;
+    scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch}
+  .bikes::-webkit-scrollbar{display:none}
+  .bikes.dragging{cursor:grabbing;scroll-snap-type:none}
+  .bikes.dragging .bike-card{pointer-events:none}
+  .bike-card{flex:0 0 clamp(440px,42vw,580px);scroll-snap-align:start;cursor:pointer;text-align:center;
+    padding:26px 18px 14px;border-radius:22px;transition:transform .35s ease,box-shadow .35s ease}
   .bike-card:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(0,0,0,.08)}
-  .bike-card img{width:100%;aspect-ratio:3/2;object-fit:contain}
-  .bike-card h2{font-size:22px;font-weight:900}
+  .bike-card img{width:100%;aspect-ratio:16/10;object-fit:contain}
+  .bike-card h2{font-size:28px;font-weight:900}
   .bike-card p{color:var(--muted);font-size:13px;margin-top:2px}
   .empty{text-align:center;color:var(--muted);padding:70px 10px 90px;font-size:16px;line-height:1.7}
   .stage{display:flex;align-items:center;min-height:calc(100vh - 150px);max-width:100%;
@@ -91,7 +102,11 @@
   @media(max-width:760px){
     .head img{height:36px}
     .groups{grid-template-columns:repeat(2,1fr)}
-    .bikes{grid-template-columns:1fr;gap:0;padding-bottom:30px}
+    .bikes{display:grid;grid-template-columns:1fr;gap:0;width:auto;margin-left:0;
+      overflow:visible;padding:10px 0 30px;cursor:default}
+    .bike-card{flex:none;padding:18px 8px 8px}
+    .bike-card img{aspect-ratio:3/2}
+    .bike-card h2{font-size:22px}
     /* Parts page on phone: same as desktop — bike on the side, only its
        front half on screen, parts scrolling in a curve in front of it. */
     .stage{flex-direction:row;align-items:center;min-height:calc(100dvh - 150px);margin:0 -18px;
@@ -220,7 +235,7 @@ function drawGroups(){
 function openGroup(g){
   curGroup=g;
   document.getElementById('bikesHint').textContent=g.name+' — Choose your bike';
-  var list=document.getElementById('bikeList');list.innerHTML='';
+  var list=document.getElementById('bikeList');list.innerHTML='';list.scrollLeft=0;
   var bikes=g.bikes||[];
   document.getElementById('bikesEmpty').style.display=bikes.length?'none':'block';
   bikes.forEach(function(b){
@@ -238,7 +253,7 @@ function openBike(b,cardEl){
   var colours=b.colours||[];
   if(!colours.length){openParts(null,cardEl);return;}
   document.getElementById('coloursHint').textContent=b.name+' — Choose your colour';
-  var list=document.getElementById('colourList');list.innerHTML='';
+  var list=document.getElementById('colourList');list.innerHTML='';list.scrollLeft=0;
   colours.forEach(function(col){
     var c=document.createElement('div');c.className='bike-card';
     c.innerHTML=(col.img?'<img alt="">':'')+'<h2></h2><p></p>'+(col.sample?'<span class="sample-tag">Sample</span>':'');
@@ -394,6 +409,40 @@ viewer.addEventListener('pointerup',function(e){
   if(photos.length<2||Math.abs(dx)<24)return;
   photoIdx=(photoIdx+(dx<0?1:-1)+photos.length)%photos.length;
   drawPhoto();
+});
+/* Desktop bike/colour row: drag with the mouse to scroll left-right,
+   and a vertical mouse wheel over the row scrolls it sideways.
+   A real drag must not also count as a tap on a bike. Touch devices
+   keep their native swipe; the phone layout has no row to drag. */
+['bikeList','colourList'].forEach(function(id){
+  var row=document.getElementById(id),down=false,startX=0,startScroll=0,moved=false;
+  row.addEventListener('pointerdown',function(e){
+    if(e.pointerType!=='mouse'||window.innerWidth<=760)return;
+    down=true;moved=false;startX=e.clientX;startScroll=row.scrollLeft;
+  });
+  row.addEventListener('pointermove',function(e){
+    if(!down)return;
+    var dx=e.clientX-startX;
+    if(Math.abs(dx)>6){moved=true;row.classList.add('dragging');}
+    if(moved)row.scrollLeft=startScroll-dx;
+  });
+  function endDrag(){
+    if(!down)return;down=false;
+    row.classList.remove('dragging');
+    if(moved)setTimeout(function(){moved=false},50);
+  }
+  row.addEventListener('pointerup',endDrag);
+  row.addEventListener('pointercancel',endDrag);
+  row.addEventListener('pointerleave',endDrag);
+  row.addEventListener('click',function(e){
+    if(moved){e.stopPropagation();e.preventDefault();}
+  },true);
+  row.addEventListener('wheel',function(e){
+    if(window.innerWidth<=760||row.scrollWidth<=row.clientWidth)return;
+    if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){
+      e.preventDefault();row.scrollLeft+=e.deltaY;
+    }
+  },{passive:false});
 });
 drawGroups();
 fetch('parts.json?t='+Date.now(),{cache:'no-store'})
