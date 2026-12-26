@@ -2,7 +2,14 @@
   "groups": [
     {
       "name": "Hero",
-      "bikes": []
+      "bikes": [
+        {
+          "name": "Glamour",
+          "img": "photos/hero-glamour-1798306533557-0.jpg",
+          "colours": [],
+          "parts": []
+        }
+      ]
     }
   ],
   "categories": [
