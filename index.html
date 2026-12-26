@@ -552,10 +552,20 @@ function withCategories(data){
     data.categories=DEFAULT_CATEGORIES.slice();
   /* Any category used on a part but missing from the list still shows. */
   (data.groups||[]).forEach(function(g){(g.bikes||[]).forEach(function(b){
-    (b.parts||[]).forEach(function(p){
+    b.colours=b.colours||[];b.parts=b.parts||[];
+    b.parts.forEach(function(p){
       if(p.category&&!data.categories.some(function(c){
         return c.name.toLowerCase()===String(p.category).toLowerCase()}))
         data.categories.push({name:p.category,img:partPhotos(p)[0]||''});
+      /* Simple admin saves one item per colour; make sure the bike
+         card and the part page both get their colour options. */
+      if((!p.colours||!p.colours.length)&&p.colour)
+        p.colours=[{name:p.colour,number:p.number||'',photos:partPhotos(p),mrp:p.mrp||''}];
+      (p.colours||[]).forEach(function(c){
+        if(!b.colours.some(function(x){
+          return String(x.name).toLowerCase()===String(c.name).toLowerCase()}))
+          b.colours.push({name:c.name,img:b.img||''});
+      });
     });});});
   return data;
 }
@@ -729,13 +739,18 @@ function openParts(col,cardEl){
   parts.forEach(function(p,i){
     var el=document.createElement('div');el.className='part part-in';
     el.style.animationDelay=(0.30+i*0.07)+'s';
-    var photos=partPhotos(p);
+    /* The colour chosen on the bike card decides this card's photo,
+       part number and MRP — every colour has its own part number. */
+    var match=matchingPartColour(p,col);
+    var photos=colourPhotos(match,partPhotos(p));
+    var number=partColourNumber(p,match);
+    var mrp=(match&&match.mrp)||p.mrp||p.price||'';
     el.innerHTML=(photos.length?'<img alt="">':'')+'<h3></h3>'+
-      (p.number?'<p class="pnum">'+esc(p.number)+'</p>':'')+
-      ((p.mrp||p.price)?'<p class="price">MRP ₹'+esc(p.mrp||p.price)+'</p>':'')+
+      (number?'<p class="pnum">'+esc(number)+'</p>':'')+
+      (mrp?'<p class="price">MRP ₹'+esc(mrp)+'</p>':'')+
       (p.sample?'<span class="sample-tag">Sample</span>':'');
     var partImg=el.querySelector('img');
-    if(partImg)partImg.src=photos[0];
+    if(partImg){partImg.src=photos[0];partImg.style.filter=(match&&match.filter)?match.filter:'';}
     el.querySelector('h3').textContent=p.name;
     /* No colour options here: in By Bike the colour is chosen only
        on the bike card, before this page. */
@@ -842,10 +857,10 @@ function openPart(p,backTo,partColour){
     :matchingPartColour(p,curColour);
   var bikeName=p.bike||(curGroup.name+' '+curBike.name);
   document.getElementById('detailName').textContent=p.name;
-  var mrp=p.mrp||p.price||'';
-  document.getElementById('detailPrice').textContent=mrp?'MRP ₹'+mrp:'';
   function refreshDetailText(){
     var number=partColourNumber(p,curPartColour);
+    var mrp=(curPartColour&&curPartColour.mrp)||p.mrp||p.price||'';
+    document.getElementById('detailPrice').textContent=mrp?'MRP ₹'+mrp:'';
     document.getElementById('detailNumber').textContent=number?'Part No. '+number:'';
     var sameColour=curColour&&curPartColour&&
       String(curColour.name).toLowerCase()===String(curPartColour.name).toLowerCase();

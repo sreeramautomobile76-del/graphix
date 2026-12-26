@@ -25,26 +25,38 @@
   .note b{color:#8a6d00;}
   .card{background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px; margin-bottom:22px;}
   .card h2{margin-top:0;}
+  .section{font-size:13px; font-weight:900; letter-spacing:1.2px; text-transform:uppercase; color:var(--red); margin:26px 0 4px;}
+  .section:first-of-type{margin-top:6px;}
   label{display:block; font-weight:800; font-size:14px; margin:16px 0 7px;}
-  label:first-of-type{margin-top:0;}
   input, select{width:100%; padding:13px 14px; border:1.5px solid var(--line); border-radius:11px; font-size:16px; outline:none; background:#fff; font-family:inherit;}
   input:focus, select:focus{border-color:var(--red);}
   .hint{color:var(--muted); font-size:13px; margin-top:5px; line-height:1.5;}
   .btn{display:block; width:100%; margin-top:24px; padding:15px; border:none; border-radius:12px; background:var(--black); color:#fff; font-size:16px; font-weight:900; cursor:pointer;}
   .btn:disabled{opacity:.5;}
   .btn:active{opacity:.85;}
-  #status{margin-top:12px; font-size:15px; font-weight:700;}
-  .tree{background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px 20px; line-height:1.9; font-size:15px;}
-  .tree .g{font-weight:900; font-size:17px; margin-top:12px;}
-  .tree .g:first-child{margin-top:0;}
-  .tree .b{font-weight:800; margin-left:16px;}
-  .tree .c{color:var(--muted); margin-left:32px;}
-  .tree .p{margin-left:32px;}
-  .tree button{background:none; border:none; color:var(--red); font:inherit; font-size:13px; font-weight:800; cursor:pointer; margin-left:8px;}
-  .part-colour-row{border:1.5px dashed var(--line); border-radius:12px; padding:14px; margin-top:12px;}
-  .part-colour-row .remove-row{background:none; border:none; color:var(--red); font:inherit; font-size:13px; font-weight:800; cursor:pointer; margin-top:10px; padding:0;}
-  .add-row-btn{display:block; width:100%; margin-top:14px; padding:13px; border:1.5px dashed #cfcfd6; border-radius:12px; background:#fff; color:var(--black); font-size:15px; font-weight:900; cursor:pointer;}
+  .btn-cancel{display:none; width:100%; margin-top:10px; padding:13px; border:1.5px solid var(--line); border-radius:12px; background:#fff; color:var(--black); font-size:15px; font-weight:900; cursor:pointer;}
+  .status{margin-top:12px; font-size:15px; font-weight:700; line-height:1.5;}
+  .row2{display:grid; grid-template-columns:1fr; gap:0 14px;}
+  @media (min-width:640px){ .row2{grid-template-columns:1fr 1fr;} }
+  .preview{display:none; align-items:center; gap:12px; margin-top:10px;}
+  .preview img{width:92px; height:64px; object-fit:cover; border-radius:10px; border:1px solid var(--line); background:#fff;}
+  .preview .hint{margin-top:0;}
+  .thumbs{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
+  .thumbs img{width:64px; height:64px; object-fit:cover; border-radius:10px; border:1px solid var(--line); background:#fff;}
+  .item{display:flex; gap:12px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:10px;}
+  .item img{width:64px; height:64px; object-fit:cover; border-radius:10px; border:1px solid var(--line); flex:0 0 auto; background:#fff;}
+  .item .noimg{width:64px; height:64px; border-radius:10px; border:1px dashed #cfcfd6; flex:0 0 auto;}
+  .item .txt{flex:1; min-width:0; line-height:1.45;}
+  .item .name{font-weight:900; font-size:16px;}
+  .item .meta{color:var(--muted); font-size:13px;}
+  .item .acts{display:flex; flex-direction:column; gap:8px; flex:0 0 auto;}
+  .item button{padding:9px 16px; border-radius:10px; font:inherit; font-size:14px; font-weight:900; cursor:pointer;}
+  .edit-btn{background:var(--black); color:#fff; border:none;}
+  .del-btn{background:#fff; color:var(--red); border:1.5px solid #f3c2c5;}
+  .sample-tag{display:inline-block;background:#fff3f3;color:var(--red);border:1px solid #ffd7d9;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:2px;}
   .empty{color:var(--muted); background:#fff; border:2px dashed #cfcfd6; border-radius:14px; padding:26px; text-align:center; line-height:1.6;}
+  .manage{margin-top:18px; line-height:2; font-size:15px;}
+  .manage button{background:none; border:none; color:var(--red); font:inherit; font-size:13px; font-weight:800; cursor:pointer; margin-left:8px;}
 </style>
 </head>
 <body>
@@ -60,8 +72,8 @@
 
 <div class="wrap">
   <h1>Admin</h1>
-  <p class="sub">Add in this order: <b>1. Company group → 2. Bike → 3. Bike colour → 4. Category → 5. Part</b>.
-  Everything you save here appears in the catalogue for everyone — by bike and by category, from the same part.</p>
+  <p class="sub">Fill <b>one form</b> and save. Company, bike, colour and category are
+  created automatically — the same item shows in the catalogue by bike and by category.</p>
 
   <div class="note">
     <b>One-time setup:</b> paste your Graphix access key below and tap Save Key.
@@ -76,90 +88,83 @@
   </div>
 
   <div class="card">
-    <h2>1. Add Company Group</h2>
-    <label for="groupName">Company name *</label>
-    <input id="groupName" type="text" list="companyList" placeholder="e.g. Hero / Honda / TVS / Bajaj">
-    <datalist id="companyList">
-      <option value="Hero"><option value="Honda"><option value="TVS">
-      <option value="Bajaj"><option value="Yamaha"><option value="Suzuki">
-      <option value="Mahindra">
-    </datalist>
-    <button class="btn" id="addGroupBtn" type="button">Save Group</button>
-  </div>
+    <h2 id="formTitle">Add Item</h2>
 
-  <div class="card">
-    <h2>2. Add Bike</h2>
-    <label for="bikeGroup">Company group *</label>
-    <select id="bikeGroup"></select>
-    <label for="bikeName">Bike name *</label>
-    <input id="bikeName" type="text" placeholder="e.g. Splendor / Passion Pro / CD Deluxe / Glamour">
+    <div class="section">Bike details</div>
+    <div class="row2">
+      <div>
+        <label for="company">Company *</label>
+        <input id="company" type="text" list="companyList" placeholder="e.g. Hero / Honda / TVS / Bajaj / Yamaha">
+        <datalist id="companyList"></datalist>
+      </div>
+      <div>
+        <label for="vehicleType">Bike, scooter or moped *</label>
+        <select id="vehicleType">
+          <option value="Bike">Bike</option>
+          <option value="Scooter">Scooter</option>
+          <option value="Moped">Moped</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div>
+        <label for="bikeName">Bike name *</label>
+        <input id="bikeName" type="text" list="bikeList" placeholder="e.g. Splendor / Activa / Pulsar">
+        <datalist id="bikeList"></datalist>
+      </div>
+      <div>
+        <label for="colour">Colour *</label>
+        <input id="colour" type="text" list="colourList" placeholder="e.g. Black / Red / Blue">
+        <datalist id="colourList"></datalist>
+      </div>
+    </div>
+    <div class="hint">Same bike in a new colour? Just fill the new colour — the colour option is created automatically under the same bike card.</div>
     <label for="bikePhoto">Bike photo</label>
     <input id="bikePhoto" type="file" accept="image/*">
-    <div class="hint">Side view on a clean background looks best.</div>
-    <button class="btn" id="addBikeBtn" type="button">Save Bike</button>
-  </div>
+    <div class="preview" id="bikePreview"><img alt=""><div class="hint" id="bikePreviewText"></div></div>
+    <div class="hint">If this bike is already saved, its photo fills in by itself. Choose a new photo only to change it. Side view on a clean background looks best.</div>
 
-  <div class="card">
-    <h2>3. Add Bike Colour</h2>
-    <label for="colourGroup">Company group *</label>
-    <select id="colourGroup"></select>
-    <label for="colourBike">Bike *</label>
-    <select id="colourBike"></select>
-    <label for="colourName">Colour name *</label>
-    <input id="colourName" type="text" placeholder="e.g. Black / Red / Blue">
-    <label for="colourPhoto">Bike photo in this colour</label>
-    <input id="colourPhoto" type="file" accept="image/*">
-    <div class="hint">Colours show as small options under the bike card, like Amazon. Tapping a colour changes the bike photo on the same card — no separate card per colour.</div>
-    <button class="btn" id="addColourBtn" type="button">Save Colour</button>
-  </div>
-
-  <div class="card">
-    <h2>4. Add Category</h2>
-    <label for="categoryName">Category name *</label>
-    <input id="categoryName" type="text" list="categoryList" placeholder="e.g. Visor / Mudguard / Side Panel / Tail Panel">
-    <datalist id="categoryList">
-      <option value="Visor"><option value="Mudguard">
-      <option value="Side Panel"><option value="Tail Panel">
-    </datalist>
-    <label for="categoryPhoto">Category photo</label>
-    <input id="categoryPhoto" type="file" accept="image/*">
-    <div class="hint">Shown on the category card in the catalogue. Adding a category that is already there updates its photo. Rename or remove categories below in Catalogue Structure.</div>
-    <button class="btn" id="addCategoryBtn" type="button">Save Category</button>
-  </div>
-
-  <div class="card">
-    <h2>5. Add Part</h2>
-    <label for="partGroup">Company group *</label>
-    <select id="partGroup"></select>
-    <label for="partBike">Bike *</label>
-    <select id="partBike"></select>
-    <label for="partNumber">Part number *</label>
-    <input id="partNumber" type="text" placeholder="e.g. GX-1001">
-    <label for="partName">Part name *</label>
-    <input id="partName" type="text" placeholder="e.g. Front Mudguard">
-    <label for="partCategory">Category *</label>
-    <select id="partCategory"></select>
-    <div class="hint">The same part will show by bike and in this category. Add a new category in step 4.</div>
-    <label for="partBikeName">Bike name *</label>
-    <input id="partBikeName" type="text" placeholder="e.g. Hero Splendor">
-    <div class="hint">Filled automatically from the bike you choose above. You can edit it.</div>
-    <label for="partMrp">MRP (₹) *</label>
-    <input id="partMrp" type="number" inputmode="numeric" placeholder="e.g. 350">
-    <label for="partPhotos">Part photos (4-5 sides — customers can swipe to turn the part) *</label>
+    <div class="section">Part details</div>
+    <div class="row2">
+      <div>
+        <label for="category">Category *</label>
+        <input id="category" type="text" list="categoryList" placeholder="e.g. Visor / Mudguard / Side Panel">
+        <datalist id="categoryList"></datalist>
+        <div class="hint">Choose a category, or type a new one to add it.</div>
+      </div>
+      <div>
+        <label for="partName">Part name *</label>
+        <input id="partName" type="text" list="partNameList" placeholder="e.g. Front Mudguard">
+        <datalist id="partNameList"></datalist>
+      </div>
+    </div>
+    <div class="row2">
+      <div>
+        <label for="partNumber">Part number *</label>
+        <input id="partNumber" type="text" placeholder="Part number for this colour">
+        <div class="hint">Every colour has its own part number — write this colour's number.</div>
+      </div>
+      <div>
+        <label for="mrp">MRP (₹) *</label>
+        <input id="mrp" type="number" inputmode="numeric" placeholder="e.g. 350">
+      </div>
+    </div>
+    <label for="partPhotos">Part photos (1–5) *</label>
     <input id="partPhotos" type="file" accept="image/*" multiple>
-    <label>Part colour options</label>
-    <div class="hint">Optional. Add each colour with its own part number and photo. Every colour has its own part number — on the part page, changing the colour changes the part number too. If a colour's part number is left blank, the main part number above is used. Colour options show on the part page in By Category; in By Bike the colour is chosen on the bike card.</div>
-    <div id="partColourRows"></div>
-    <button class="add-row-btn" id="addPartColourRowBtn" type="button">+ Add Colour Option</button>
-    <button class="btn" id="addPartBtn" type="button">Save Part to Catalogue</button>
+    <div class="thumbs" id="partThumbs"></div>
+    <div class="hint" id="partPhotoHint">Customers can swipe the photos to turn the part.</div>
+
+    <button class="btn" id="saveBtn" type="button">Save Item</button>
+    <button class="btn-cancel" id="cancelBtn" type="button">Cancel editing</button>
+    <div class="status" id="status"></div>
   </div>
 
-  <div class="hint" id="status"></div>
-
-  <h2>Catalogue Structure</h2>
-  <div class="tree" id="tree" style="display:none;"></div>
-  <div class="empty" id="empty">Nothing added yet. The catalogue is showing sample bikes and parts.
-  Add your first group above — the samples will disappear.</div>
+  <h2>Saved Items</h2>
+  <input id="search" type="text" placeholder="Search saved items…" style="margin-bottom:14px;">
+  <div id="itemList"></div>
+  <div class="empty" id="empty" style="display:none;">Nothing saved yet. Fill the form above and save your first item.</div>
+  <div class="status" id="statusList"></div>
+  <div class="manage" id="manage"></div>
 </div>
 
 <script>
@@ -170,25 +175,82 @@
     { name:'Mudguard', img:'sample-parts/mudguard-1.jpg' },
     { name:'Side Panel', img:'sample-parts/side-panel.jpg' },
     { name:'Tail Panel', img:'sample-parts/tail-panel.jpg' } ];
+  var KNOWN_COMPANIES = ['Hero','Honda','TVS','Bajaj','Yamaha','Suzuki','Mahindra'];
+  var COMMON_COLOURS = ['Black','Red','Blue','Grey','Silver','White','Green','Yellow','Orange','Brown','Maroon','Teal','Pink','Purple','Gold'];
   var DATA = { groups: [], categories: DEFAULT_CATEGORIES.slice() };
+  var editingKey = null;      /* saved item being edited */
+  var editingSample = false;  /* sample item being edited */
+  var currentPhotos = [];     /* part photos already saved for the item in the form */
 
+  /* Sample catalogue, same as the website shows before real items are
+     saved. Sample items can be edited in this form; saving one makes
+     it a real saved item. */
+  function samplePartColours(photos, base){
+    return [ {name:'Black',number:base+'-BLK',photos:photos},
+             {name:'Red',number:base+'-RED',photos:photos},
+             {name:'Blue',number:base+'-BLU',photos:photos} ];
+  }
+  function sampleParts(bike){
+    var mud=['sample-parts/mudguard-1.jpg','sample-parts/mudguard-2.jpg','sample-parts/mudguard-3.jpg'];
+    var mud2=['sample-parts/mudguard-2.jpg','sample-parts/mudguard-3.jpg','sample-parts/mudguard-1.jpg'];
+    var side=['sample-parts/side-panel.jpg'], tail=['sample-parts/tail-panel.jpg'], visor=['sample-parts/visor.jpg'];
+    return [
+      {number:'GX-1001',name:'Front Mudguard',category:'Mudguard',bike:bike,mrp:'350',photos:mud,colours:samplePartColours(mud,'GX-1001')},
+      {number:'GX-1002',name:'Side Panel',category:'Side Panel',bike:bike,mrp:'450',photos:side,colours:samplePartColours(side,'GX-1002')},
+      {number:'GX-1003',name:'Tail Panel',category:'Tail Panel',bike:bike,mrp:'550',photos:tail,colours:samplePartColours(tail,'GX-1003')},
+      {number:'GX-1004',name:'Visor',category:'Visor',bike:bike,mrp:'650',photos:visor,colours:samplePartColours(visor,'GX-1004')},
+      {number:'GX-1005',name:'Front Mudguard',category:'Mudguard',bike:bike,mrp:'350',photos:mud2,colours:samplePartColours(mud2,'GX-1005')},
+      {number:'GX-1006',name:'Side Panel',category:'Side Panel',bike:bike,mrp:'450',photos:side,colours:samplePartColours(side,'GX-1006')},
+      {number:'GX-1007',name:'Tail Panel',category:'Tail Panel',bike:bike,mrp:'550',photos:tail,colours:samplePartColours(tail,'GX-1007')} ];
+  }
+  function sampleBikeColours(img){
+    return [ {name:'Black',img:img}, {name:'Red',img:img}, {name:'Blue',img:img} ];
+  }
+  var SAMPLE = { categories: DEFAULT_CATEGORIES, groups: [
+    {name:'Hero', bikes:[
+      {name:'Splendor', type:'Bike', img:'bikes/splendor.jpg',
+       colours:[{name:'Grey / Teal',img:'bikes/splendor.jpg'},{name:'Black',img:'bikes/splendor.jpg'},
+                {name:'Red',img:'bikes/splendor.jpg'},{name:'Blue',img:'bikes/splendor.jpg'}],
+       parts:sampleParts('Hero Splendor')},
+      {name:'Passion Pro', type:'Bike', img:'bikes/passion-pro.webp', colours:sampleBikeColours('bikes/passion-pro.webp'), parts:sampleParts('Hero Passion Pro')},
+      {name:'CD Deluxe', type:'Bike', img:'bikes/cd-deluxe.webp', colours:sampleBikeColours('bikes/cd-deluxe.webp'), parts:sampleParts('Hero CD Deluxe')},
+      {name:'Glamour', type:'Bike', img:'bikes/glamour.webp', colours:sampleBikeColours('bikes/glamour.webp'), parts:sampleParts('Hero Glamour')}]},
+    {name:'Honda', bikes:[
+      {name:'Activa', type:'Scooter', img:'bikes/activa.jpg', colours:sampleBikeColours('bikes/activa.jpg'), parts:sampleParts('Honda Activa')}]},
+    {name:'TVS', bikes:[]},
+    {name:'Bajaj', bikes:[
+      {name:'Pulsar', type:'Bike', img:'bikes/pulsar.jpg', colours:sampleBikeColours('bikes/pulsar.jpg'), parts:sampleParts('Bajaj Pulsar')}]},
+    {name:'Yamaha', bikes:[]},
+    {name:'Suzuki', bikes:[]},
+    {name:'Mahindra', bikes:[]}
+  ]};
+
+  function $(id){ return document.getElementById(id); }
   function token(){ return localStorage.getItem('graphix_key') || ''; }
-  function status(msg){ document.getElementById('status').textContent = msg; }
+  function status(msg){ $('status').textContent = msg; $('statusList').textContent = msg; }
   function b64encode(str){ return btoa(unescape(encodeURIComponent(str))); }
   function b64decode(str){ return decodeURIComponent(escape(atob(str.replace(/\n/g,'')))); }
   function slug(t){ return t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'item'; }
-  function esc(s){ var d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+  function same(a,b){ return String(a||'').trim().toLowerCase() === String(b||'').trim().toLowerCase(); }
+  function partPhotosOf(p){ return (p.photos && p.photos.length) ? p.photos : (p.photo ? [p.photo] : []); }
 
-  /* Old format was a plain list of parts; convert it so nothing is lost. */
+  /* Old format was a plain list of parts; convert it so nothing is lost.
+     Also fill in colour options from older parts that only carry a
+     single colour, so the form and the catalogue agree. */
   function withCategories(data){
     if (!Array.isArray(data.categories) || !data.categories.length)
       data.categories = DEFAULT_CATEGORIES.slice();
     (data.groups || []).forEach(function(g){ (g.bikes || []).forEach(function(b){
-      (b.parts || []).forEach(function(p){
-        if (p.category && !data.categories.some(function(c){
-          return c.name.toLowerCase() === String(p.category).toLowerCase(); }))
-          data.categories.push({ name:p.category,
-            img:(p.photos && p.photos[0]) || p.photo || '' });
+      b.colours = b.colours || []; b.parts = b.parts || [];
+      b.parts.forEach(function(p){
+        if (p.category && !data.categories.some(function(c){ return same(c.name, p.category); }))
+          data.categories.push({ name:p.category, img:partPhotosOf(p)[0] || '' });
+        if ((!p.colours || !p.colours.length) && p.colour)
+          p.colours = [{ name:p.colour, number:p.number || '', photos:partPhotosOf(p), mrp:p.mrp || '' }];
+        (p.colours || []).forEach(function(c){
+          if (!b.colours.some(function(x){ return same(x.name, c.name); }))
+            b.colours.push({ name:c.name, img:b.img || '' });
+        });
       }); }); });
     return data;
   }
@@ -200,7 +262,7 @@
         var model = p.model || 'General';
         if (!bikes[model]) bikes[model] = { name:model, img:'', colours:[], parts:[] };
         bikes[model].parts.push({ number:p.number||'', name:p.name||'', category:p.category||'', bike:model,
-          mrp:p.mrp||p.price||'', photos:(p.photos&&p.photos.length)?p.photos:(p.photo?[p.photo]:[]), colours:p.colours||[] });
+          colour:p.colour||'', mrp:p.mrp||p.price||'', photos:partPhotosOf(p), colours:p.colours||[] });
       });
       return withCategories({ groups:[{ name:'All Bikes', bikes:Object.keys(bikes).map(function(k){return bikes[k];}) }] });
     }
@@ -208,15 +270,15 @@
   }
 
   function refreshKeyState(){
-    document.getElementById('keyState').textContent = token()
-      ? 'Key saved on this phone. You can add groups, bikes and parts now.'
+    $('keyState').textContent = token()
+      ? 'Key saved on this phone. You can add items now.'
       : 'No key saved on this phone yet.';
   }
-  document.getElementById('saveKeyBtn').addEventListener('click', function(){
-    var v = document.getElementById('token').value.trim();
+  $('saveKeyBtn').addEventListener('click', function(){
+    var v = $('token').value.trim();
     if (!v) { alert('Paste the key first.'); return; }
     localStorage.setItem('graphix_key', v);
-    document.getElementById('token').value = '';
+    $('token').value = '';
     refreshKeyState(); status('Key saved on this phone.');
   });
 
@@ -284,356 +346,427 @@
         .then(function(){ return path; });
     });
   }
+
   function findGroup(data, name){
-    return data.groups.filter(function(g){ return g.name.toLowerCase() === name.toLowerCase(); })[0];
-  }
-  function findCategory(data, name){
-    return (data.categories || []).filter(function(c){
-      return c.name.toLowerCase() === String(name).toLowerCase(); })[0];
+    return (data.groups||[]).filter(function(g){ return same(g.name, name); })[0] || null;
   }
   function findBike(group, name){
-    return (group.bikes||[]).filter(function(b){ return b.name.toLowerCase() === name.toLowerCase(); })[0];
+    return group ? ((group.bikes||[]).filter(function(b){ return same(b.name, name); })[0] || null) : null;
+  }
+  function findCategory(data, name){
+    return (data.categories||[]).filter(function(c){ return same(c.name, name); })[0] || null;
+  }
+  /* A bike already saved, or a sample bike — for photo auto-fill. */
+  function lookupBike(company, bikeName){
+    var b = findBike(findGroup(DATA, company), bikeName);
+    if (b) return { bike:b, sample:false };
+    b = findBike(findGroup(SAMPLE, company), bikeName);
+    if (b) return { bike:b, sample:true };
+    return null;
   }
 
-  function fillGroups(sel){
-    var keep = sel.value; sel.innerHTML = '';
-    DATA.groups.forEach(function(g){
-      var o = document.createElement('option'); o.value = g.name; o.textContent = g.name; sel.appendChild(o);
-    });
-    if (keep) sel.value = keep;
-  }
-  function fillBikes(groupSel, bikeSel){
-    var g = findGroup(DATA, groupSel.value || '');
-    var keep = bikeSel.value; bikeSel.innerHTML = '';
-    ((g && g.bikes) || []).forEach(function(b){
-      var o = document.createElement('option'); o.value = b.name; o.textContent = b.name; bikeSel.appendChild(o);
-    });
-    if (keep) bikeSel.value = keep;
-  }
-  function syncPartBikeName(){
-    var g = document.getElementById('partGroup').value;
-    var b = document.getElementById('partBike').value;
-    if (g && b) document.getElementById('partBikeName').value = g + ' ' + b;
-  }
-  function fillCategories(){
-    var sel = document.getElementById('partCategory'), keep = sel.value;
-    sel.innerHTML = '';
-    (DATA.categories || []).forEach(function(c){
-      var o = document.createElement('option'); o.value = c.name; o.textContent = c.name;
-      sel.appendChild(o);
-    });
-    if (keep) sel.value = keep;
-  }
-  function drawAll(){
-    ['bikeGroup','colourGroup','partGroup'].forEach(function(id){ fillGroups(document.getElementById(id)); });
-    fillCategories();
-    fillBikes(document.getElementById('colourGroup'), document.getElementById('colourBike'));
-    fillBikes(document.getElementById('partGroup'), document.getElementById('partBike'));
-    syncPartBikeName();
-    var tree = document.getElementById('tree');
-    document.getElementById('empty').style.display = DATA.groups.length ? 'none' : 'block';
-    tree.style.display = (DATA.groups.length || (DATA.categories||[]).length) ? 'block' : 'none';
-    tree.innerHTML = '';
-    if ((DATA.categories || []).length){
-      var ch = document.createElement('div'); ch.className = 'g';
-      ch.textContent = 'Categories'; tree.appendChild(ch);
-      DATA.categories.forEach(function(cat){
-        var cd = document.createElement('div'); cd.className = 'b';
-        cd.innerHTML = esc(cat.name) +
-          '<button type="button" data-act="rename">Rename</button>' +
-          '<button type="button" data-act="remove">Remove category</button>';
-        cd.querySelector('[data-act="rename"]').addEventListener('click', function(){
-          var name = prompt('New name for category "' + cat.name + '":', cat.name);
-          if (!name || !name.trim() || name.trim() === cat.name) return;
-          name = name.trim();
-          update('Rename category: ' + cat.name + ' to ' + name, function(data){
-            withCategories(data);
-            if (findCategory(data, name)) { alert('"' + name + '" category is already there.'); return; }
-            var c = findCategory(data, cat.name); if (c) c.name = name;
-            data.groups.forEach(function(g){ (g.bikes||[]).forEach(function(b){
-              (b.parts||[]).forEach(function(p){
-                if (p.category && p.category.toLowerCase() === cat.name.toLowerCase()) p.category = name;
-              }); }); });
-          }).catch(function(){});
+  /* One row per saved item: a part in one colour, with that colour's
+     own part number. */
+  function flattenItems(data, isSample){
+    var items = [];
+    (data.groups || []).forEach(function(g){ (g.bikes || []).forEach(function(b){
+      (b.parts || []).forEach(function(p){
+        var colours = (p.colours && p.colours.length) ? p.colours
+          : [{ name:p.colour || '', number:p.number || '', photos:partPhotosOf(p), mrp:p.mrp || '' }];
+        colours.forEach(function(c){
+          items.push({
+            company:g.name, type:b.type || 'Bike', bike:b.name, bikeImg:b.img || '',
+            colour:c.name || '', colourImg:((b.colours||[]).filter(function(x){ return same(x.name, c.name); })[0] || {}).img || b.img || '',
+            category:p.category || '', partName:p.name || '',
+            number:c.number || p.number || '', mrp:c.mrp || p.mrp || '',
+            photos:(c.photos && c.photos.length) ? c.photos : partPhotosOf(p),
+            sample:!!isSample
+          });
         });
-        cd.querySelector('[data-act="remove"]').addEventListener('click', function(){
-          if (!confirm('Remove category "' + cat.name + '"? Parts stay in the catalogue by bike.')) return;
-          update('Remove category: ' + cat.name, function(data){
-            withCategories(data);
-            data.categories = data.categories.filter(function(x){ return x.name !== cat.name; });
-            data.groups.forEach(function(g){ (g.bikes||[]).forEach(function(b){
-              (b.parts||[]).forEach(function(p){
-                if (p.category && p.category.toLowerCase() === cat.name.toLowerCase()) p.category = '';
-              }); }); });
-          }).catch(function(){});
-        });
-        tree.appendChild(cd);
       });
+    }); });
+    return items;
+  }
+  function itemKey(it){
+    return { company:it.company, bike:it.bike, partName:it.partName,
+             category:it.category, colour:it.colour, number:it.number };
+  }
+
+  function syncPartMain(p){
+    if (p.colours && p.colours.length){
+      p.number = p.colours[0].number || p.number || '';
+      p.photos = (p.colours[0].photos && p.colours[0].photos.length) ? p.colours[0].photos : p.photos;
+      p.mrp = p.colours[0].mrp || p.mrp || '';
+      p.colour = p.colours[0].name || '';
     }
-    DATA.groups.forEach(function(g){
-      var gd = document.createElement('div'); gd.className = 'g';
-      gd.innerHTML = esc(g.name) +
-        '<button type="button" data-act="rename">Rename group</button>' +
-        '<button type="button" data-act="remove">Remove group</button>';
-      gd.querySelector('[data-act="rename"]').addEventListener('click', function(){
-        var name = prompt('New name for group "' + g.name + '":', g.name);
-        if (!name || !name.trim() || name.trim() === g.name) return;
-        name = name.trim();
-        update('Rename group: ' + g.name + ' to ' + name, function(data){
-          if (findGroup(data, name)) { alert('"' + name + '" group is already there.'); return; }
-          var gg = findGroup(data, g.name); if (!gg) return;
-          gg.name = name;
-          (gg.bikes || []).forEach(function(b){ (b.parts || []).forEach(function(p){
-            if (p.bike && p.bike.indexOf(g.name + ' ') === 0)
-              p.bike = name + p.bike.slice(g.name.length);
-          }); });
-        }).catch(function(){});
-      });
-      gd.querySelector('[data-act="remove"]').addEventListener('click', function(){
-        if (!confirm('Remove group "' + g.name + '" with all its bikes and parts?')) return;
-        update('Remove group: ' + g.name, function(data){
-          data.groups = data.groups.filter(function(x){ return x.name !== g.name; });
-        }).catch(function(){});
-      });
-      tree.appendChild(gd);
-      (g.bikes || []).forEach(function(b){
-        var bd = document.createElement('div'); bd.className = 'b';
-        bd.innerHTML = esc(b.name) + '<button type="button">Remove bike</button>';
-        bd.querySelector('button').addEventListener('click', function(){
-          if (!confirm('Remove bike "' + b.name + '" with its colours and parts?')) return;
-          update('Remove bike: ' + b.name, function(data){
-            var gg = findGroup(data, g.name); if (!gg) return;
-            gg.bikes = gg.bikes.filter(function(x){ return x.name !== b.name; });
-          }).catch(function(){});
+  }
+  /* Remove one colour item from the data. The bike, company and
+     category stay, so the next item is quick to add. */
+  function removeItem(data, key){
+    var g = findGroup(data, key.company); if (!g) return false;
+    var b = findBike(g, key.bike); if (!b) return false;
+    var done = false;
+    b.parts = (b.parts || []).filter(function(p){
+      if (done || !same(p.name, key.partName) || !same(p.category, key.category)) return true;
+      if (p.colours && p.colours.length){
+        var before = p.colours.length;
+        p.colours = p.colours.filter(function(c){
+          return !(same(c.name, key.colour) || (key.number && same(c.number, key.number) && same(c.name, key.colour)));
         });
-        tree.appendChild(bd);
-        (b.colours || []).forEach(function(c){
-          var cd = document.createElement('div'); cd.className = 'c';
-          cd.innerHTML = 'Colour: ' + esc(c.name) + '<button type="button">Remove</button>';
-          cd.querySelector('button').addEventListener('click', function(){
-            if (!confirm('Remove colour "' + c.name + '"?')) return;
-            update('Remove colour: ' + c.name, function(data){
-              var gg = findGroup(data, g.name); if (!gg) return;
-              var bb = findBike(gg, b.name); if (!bb) return;
-              bb.colours = bb.colours.filter(function(x){ return x.name !== c.name; });
-            }).catch(function(){});
-          });
-          tree.appendChild(cd);
-        });
-        (b.parts || []).forEach(function(p, pi){
-          var pd = document.createElement('div'); pd.className = 'p';
-          pd.innerHTML = esc(p.number ? p.number + ' — ' : '') + esc(p.name) +
-            (p.category ? ' · ' + esc(p.category) : '') +
-            (p.mrp ? ' · MRP ₹' + esc(p.mrp) : '') + '<button type="button">Remove</button>';
-          pd.querySelector('button').addEventListener('click', function(){
-            if (!confirm('Remove part "' + p.name + '"?')) return;
-            update('Remove part: ' + p.name, function(data){
-              var gg = findGroup(data, g.name); if (!gg) return;
-              var bb = findBike(gg, b.name); if (!bb) return;
-              bb.parts.splice(pi, 1);
-            }).catch(function(){});
-          });
-          tree.appendChild(pd);
-          (p.colours || []).forEach(function(pc){
-            var pcd = document.createElement('div'); pcd.className = 'c';
-            pcd.innerHTML = 'Part colour: ' + esc(pc.name) +
-              (pc.number ? ' — ' + esc(pc.number) : '') + '<button type="button">Remove</button>';
-            pcd.querySelector('button').addEventListener('click', function(){
-              if (!confirm('Remove part colour "' + pc.name + '"?')) return;
-              update('Remove part colour: ' + pc.name, function(data){
-                var gg = findGroup(data, g.name); if (!gg) return;
-                var bb = findBike(gg, b.name); if (!bb) return;
-                var pp = (bb.parts || [])[pi]; if (!pp) return;
-                pp.colours = (pp.colours || []).filter(function(x){ return x.name !== pc.name; });
-              }).catch(function(){});
-            });
-            tree.appendChild(pcd);
-          });
-        });
-      });
+        if (p.colours.length === before) return true;
+        done = true;
+        if (!p.colours.length) return false;
+        syncPartMain(p);
+        return true;
+      }
+      if (key.number && !same(p.number, key.number)) return true;
+      done = true;
+      return false;
+    });
+    return done;
+  }
+  /* Add one item. Company, bike, bike colour and category are created
+     automatically when they are not there yet. The same part in
+     another colour joins the same part as a colour option, with its
+     own part number. */
+  function insertItem(data, it){
+    withCategories(data);
+    var g = findGroup(data, it.company);
+    if (!g) { g = { name:it.company, bikes:[] }; data.groups.push(g); }
+    var b = findBike(g, it.bike);
+    if (!b) { b = { name:it.bike, type:it.type, img:'', colours:[], parts:[] }; g.bikes.push(b); }
+    b.type = it.type || b.type || 'Bike';
+    b.colours = b.colours || []; b.parts = b.parts || [];
+    var colour = b.colours.filter(function(c){ return same(c.name, it.colour); })[0];
+    var oldColourImg = colour ? (colour.img || '') : '';
+    if (!colour) { colour = { name:it.colour, img:'' }; b.colours.push(colour); }
+    if (it.bikePhotoPath) colour.img = it.bikePhotoPath;
+    else if (!colour.img) colour.img = it.colourImgKnown || it.bikeImgKnown || b.img || '';
+    if (!b.img) b.img = it.bikePhotoPath || it.bikeImgKnown || colour.img || '';
+    else if (it.bikePhotoPath && oldColourImg && b.img === oldColourImg) b.img = it.bikePhotoPath;
+    if (!colour.img) colour.img = b.img || '';
+
+    var cat = findCategory(data, it.category);
+    if (!cat) { cat = { name:it.category, img:it.photos[0] || '' }; data.categories.push(cat); }
+    else if (!cat.img) cat.img = it.photos[0] || '';
+
+    var p = b.parts.filter(function(x){
+      return same(x.name, it.partName) && same(x.category, it.category);
+    })[0];
+    if (!p){
+      p = { number:it.number, name:it.partName, category:it.category,
+            bike:it.company + ' ' + it.bike, colour:it.colour, mrp:it.mrp,
+            photos:it.photos, colours:[] };
+      b.parts.push(p);
+    }
+    if (!p.colours || !p.colours.length){
+      /* Older part with no colour options yet: keep it as its own
+         colour, unless this save is that same colour. */
+      var legacyColour = p.colour || '';
+      if (p.number && !same(legacyColour, it.colour) && !same(p.number, it.number))
+        p.colours = [{ name:legacyColour || 'Standard', number:p.number,
+                       photos:partPhotosOf(p), mrp:p.mrp || '' }];
+      else p.colours = [];
+    }
+    var entry = p.colours.filter(function(c){ return same(c.name, it.colour); })[0];
+    if (!entry) { entry = { name:it.colour }; p.colours.push(entry); }
+    entry.number = it.number; entry.photos = it.photos; entry.mrp = it.mrp;
+    p.name = it.partName; p.category = it.category;
+    p.bike = it.company + ' ' + it.bike;
+    syncPartMain(p);
+  }
+
+  function setOptions(listId, values){
+    var list = $(listId); list.innerHTML = '';
+    var seen = {};
+    values.forEach(function(v){
+      if (!v || seen[String(v).toLowerCase()]) return;
+      seen[String(v).toLowerCase()] = true;
+      var o = document.createElement('option'); o.value = v; list.appendChild(o);
     });
   }
-  document.getElementById('colourGroup').addEventListener('change', function(){
-    fillBikes(this, document.getElementById('colourBike'));
-  });
-  document.getElementById('partGroup').addEventListener('change', function(){
-    fillBikes(this, document.getElementById('partBike')); syncPartBikeName();
-  });
-  document.getElementById('partBike').addEventListener('change', syncPartBikeName);
-
-  document.getElementById('addGroupBtn').addEventListener('click', function(){
-    var name = document.getElementById('groupName').value.trim();
-    if (!name) { alert('Please enter the company name first.'); return; }
-    if (findGroup(DATA, name)) { alert('"' + name + '" group is already there.'); return; }
-    update('Add group: ' + name, function(data){
-      if (!findGroup(data, name)) data.groups.push({ name: name, bikes: [] });
-    }).then(function(){ document.getElementById('groupName').value = ''; }).catch(function(){});
-  });
-
-  document.getElementById('addBikeBtn').addEventListener('click', function(){
-    var group = document.getElementById('bikeGroup').value;
-    var name = document.getElementById('bikeName').value.trim();
-    var file = document.getElementById('bikePhoto').files[0];
-    if (!group) { alert('Add a company group first (step 1).'); return; }
-    if (!name) { alert('Please enter the bike name first.'); return; }
-    if (!token()) { alert('Save your Graphix access key first (top of this page).'); return; }
-    status('Saving… keep this page open.');
-    (file ? uploadPhoto(file, group + ' ' + name) : Promise.resolve(''))
-      .then(function(path){
-        return update('Add bike: ' + name, function(data){
-          var g = findGroup(data, group);
-          if (!g) { g = { name: group, bikes: [] }; data.groups.push(g); }
-          var b = findBike(g, name);
-          if (!b) { b = { name: name, img: path, colours: [], parts: [] }; g.bikes.push(b); }
-          else if (path) b.img = path;
-        });
-      }).then(function(){
-        document.getElementById('bikeName').value = '';
-        document.getElementById('bikePhoto').value = '';
-      }).catch(function(e){ status('Could not save: ' + e.message); });
-  });
-
-  document.getElementById('addColourBtn').addEventListener('click', function(){
-    var group = document.getElementById('colourGroup').value;
-    var bike = document.getElementById('colourBike').value;
-    var name = document.getElementById('colourName').value.trim();
-    var file = document.getElementById('colourPhoto').files[0];
-    if (!group || !bike) { alert('Add the group and bike first (steps 1 and 2).'); return; }
-    if (!name) { alert('Please enter the colour name first.'); return; }
-    if (!token()) { alert('Save your Graphix access key first (top of this page).'); return; }
-    status('Saving… keep this page open.');
-    (file ? uploadPhoto(file, bike + ' ' + name) : Promise.resolve(''))
-      .then(function(path){
-        return update('Add colour: ' + bike + ' ' + name, function(data){
-          var g = findGroup(data, group); if (!g) return;
-          var b = findBike(g, bike); if (!b) return;
-          b.colours = b.colours || [];
-          var c = b.colours.filter(function(x){ return x.name.toLowerCase() === name.toLowerCase(); })[0];
-          if (!c) b.colours.push({ name: name, img: path || b.img || '' });
-          else if (path) c.img = path;
-        });
-      }).then(function(){
-        document.getElementById('colourName').value = '';
-        document.getElementById('colourPhoto').value = '';
-      }).catch(function(e){ status('Could not save: ' + e.message); });
-  });
-
-  document.getElementById('addCategoryBtn').addEventListener('click', function(){
-    var name = document.getElementById('categoryName').value.trim();
-    var file = document.getElementById('categoryPhoto').files[0];
-    if (!name) { alert('Please enter the category name first.'); return; }
-    if (!token()) { alert('Save your Graphix access key first (top of this page).'); return; }
-    status('Saving… keep this page open.');
-    (file ? uploadPhoto(file, 'category ' + name) : Promise.resolve(''))
-      .then(function(path){
-        return update('Add category: ' + name, function(data){
-          withCategories(data);
-          var c = findCategory(data, name);
-          if (!c) data.categories.push({ name: name, img: path });
-          else if (path) c.img = path;
-        });
-      }).then(function(){
-        document.getElementById('categoryName').value = '';
-        document.getElementById('categoryPhoto').value = '';
-        document.getElementById('partCategory').value = name;
-      }).catch(function(e){ status('Could not save: ' + e.message); });
-  });
-
-  function addPartColourRow(){
-    var row = document.createElement('div'); row.className = 'part-colour-row';
-    row.innerHTML =
-      '<label>Colour name</label>' +
-      '<input type="text" class="pc-name" placeholder="e.g. Black / Red / Blue">' +
-      '<label>Part number for this colour</label>' +
-      '<input type="text" class="pc-number" placeholder="e.g. GX-1001-BLK">' +
-      '<label>Photo of the part in this colour</label>' +
-      '<input type="file" class="pc-photo" accept="image/*">' +
-      '<button type="button" class="remove-row">Remove this colour</button>';
-    row.querySelector('.remove-row').addEventListener('click', function(){
-      row.parentNode.removeChild(row);
+  function refreshDatalists(){
+    setOptions('companyList', KNOWN_COMPANIES
+      .concat(DATA.groups.map(function(g){ return g.name; })));
+    var company = $('company').value.trim();
+    var bikeNames = [];
+    [DATA, SAMPLE].forEach(function(src){
+      (src.groups || []).forEach(function(g){
+        if (company && !same(g.name, company)) return;
+        (g.bikes || []).forEach(function(b){ bikeNames.push(b.name); });
+      });
     });
-    document.getElementById('partColourRows').appendChild(row);
+    setOptions('bikeList', bikeNames);
+    var found = lookupBike(company, $('bikeName').value.trim());
+    var colours = COMMON_COLOURS.slice();
+    if (found) (found.bike.colours || []).forEach(function(c){ colours.unshift(c.name); });
+    setOptions('colourList', colours);
+    setOptions('categoryList', (DATA.categories || []).map(function(c){ return c.name; })
+      .concat(DEFAULT_CATEGORIES.map(function(c){ return c.name; })));
+    var partNames = [];
+    flattenItems(DATA, false).concat(flattenItems(SAMPLE, true))
+      .forEach(function(it){ partNames.push(it.partName); });
+    setOptions('partNameList', partNames);
+  }
+  /* Bike photo auto-fill: a bike already saved (or a sample bike)
+     shows its photo; a new colour of a known bike keeps that photo
+     unless a new one is chosen. */
+  function refreshBikePreview(){
+    var company = $('company').value.trim(), bikeName = $('bikeName').value.trim();
+    var colourName = $('colour').value.trim();
+    var found = (company && bikeName) ? lookupBike(company, bikeName) : null;
+    var file = $('bikePhoto').files[0];
+    var preview = $('bikePreview'), img = preview.querySelector('img');
+    if (found && found.bike.type) $('vehicleType').value = found.bike.type;
+    if (file){
+      img.src = URL.createObjectURL(file);
+      $('bikePreviewText').textContent = 'New bike photo chosen. It will save with this item.';
+      preview.style.display = 'flex';
+      return;
+    }
+    if (found){
+      var col = (found.bike.colours || []).filter(function(c){ return same(c.name, colourName); })[0];
+      var src = (col && col.img) || found.bike.img || '';
+      if (src){
+        img.src = src;
+        $('bikePreviewText').textContent = col
+          ? 'Bike photo already saved for this colour. Choose a new photo only to change it.'
+          : 'Bike photo filled in automatically. Choose a new photo only if this colour looks different.';
+        preview.style.display = 'flex';
+        return;
+      }
+    }
+    preview.style.display = 'none';
+  }
+  function refreshPartThumbs(){
+    var box = $('partThumbs'); box.innerHTML = '';
+    var files = Array.prototype.slice.call($('partPhotos').files || []);
+    if (files.length){
+      files.slice(0, 5).forEach(function(f){
+        var im = document.createElement('img'); im.alt = '';
+        im.src = URL.createObjectURL(f); box.appendChild(im);
+      });
+      $('partPhotoHint').textContent = files.length > 5
+        ? 'Only the first 5 photos will save.'
+        : files.length + ' new photo' + (files.length > 1 ? 's' : '') + ' chosen.';
+      return;
+    }
+    currentPhotos.forEach(function(src){
+      var im = document.createElement('img'); im.alt = ''; im.src = src; box.appendChild(im);
+    });
+    $('partPhotoHint').textContent = currentPhotos.length
+      ? 'Saved photos are kept. Choose new photos only to change them.'
+      : 'Customers can swipe the photos to turn the part.';
+  }
+
+  function fillForm(it){
+    $('company').value = it.company;
+    $('vehicleType').value = it.type || 'Bike';
+    $('bikeName').value = it.bike;
+    $('colour').value = it.colour || '';
+    $('category').value = it.category || '';
+    $('partName').value = it.partName || '';
+    $('partNumber').value = it.number || '';
+    $('mrp').value = it.mrp || '';
+    $('bikePhoto').value = '';
+    $('partPhotos').value = '';
+    currentPhotos = (it.photos || []).slice(0, 5);
+    refreshDatalists(); refreshBikePreview(); refreshPartThumbs();
+  }
+  function startEdit(it){
+    editingKey = it.sample ? null : itemKey(it);
+    editingSample = !!it.sample;
+    fillForm(it);
+    $('formTitle').textContent = it.sample ? 'Edit Sample Item' : 'Edit Item';
+    $('saveBtn').textContent = 'Save Changes';
+    $('cancelBtn').style.display = 'block';
+    status(it.sample
+      ? 'Sample item filled in. Saving makes it a real saved item.'
+      : 'Item filled in. Change what you need and save.');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function stopEdit(keepBikeDetails){
+    editingKey = null; editingSample = false;
+    $('formTitle').textContent = 'Add Item';
+    $('saveBtn').textContent = 'Save Item';
+    $('cancelBtn').style.display = 'none';
+    if (!keepBikeDetails){
+      ['company','bikeName','colour'].forEach(function(id){ $(id).value = ''; });
+      $('vehicleType').value = 'Bike';
+    }
+    ['category','partName','partNumber','mrp'].forEach(function(id){ $(id).value = ''; });
+    $('bikePhoto').value = ''; $('partPhotos').value = '';
+    currentPhotos = [];
+    refreshDatalists(); refreshBikePreview(); refreshPartThumbs();
+  }
+  $('cancelBtn').addEventListener('click', function(){ stopEdit(false); status(''); });
+
+  function itemRow(it){
+    var row = document.createElement('div'); row.className = 'item';
+    if (it.photos && it.photos.length){
+      var im = document.createElement('img'); im.alt = ''; im.src = it.photos[0]; row.appendChild(im);
+    } else {
+      var no = document.createElement('div'); no.className = 'noimg'; row.appendChild(no);
+    }
+    var txt = document.createElement('div'); txt.className = 'txt';
+    var name = document.createElement('div'); name.className = 'name';
+    name.textContent = it.partName;
+    if (it.sample){
+      var tag = document.createElement('span'); tag.className = 'sample-tag';
+      tag.textContent = 'Sample'; name.appendChild(tag);
+    }
+    var meta = document.createElement('div'); meta.className = 'meta';
+    meta.textContent = [it.company + ' ' + it.bike, it.colour, it.category,
+      it.number, it.mrp ? 'MRP ₹' + it.mrp : ''].filter(Boolean).join(' · ');
+    txt.appendChild(name); txt.appendChild(meta); row.appendChild(txt);
+    var acts = document.createElement('div'); acts.className = 'acts';
+    var edit = document.createElement('button'); edit.type = 'button';
+    edit.className = 'edit-btn'; edit.textContent = 'Edit';
+    edit.addEventListener('click', function(){ startEdit(it); });
+    acts.appendChild(edit);
+    if (!it.sample){
+      var del = document.createElement('button'); del.type = 'button';
+      del.className = 'del-btn'; del.textContent = 'Delete';
+      del.addEventListener('click', function(){
+        if (!confirm('Delete "' + it.partName + '" (' + it.company + ' ' + it.bike +
+                     (it.colour ? ', ' + it.colour : '') + ')?')) return;
+        var key = itemKey(it);
+        update('Delete item: ' + it.number + ' ' + it.partName, function(data){
+          removeItem(data, key);
+        }).then(function(){
+          if (editingKey && same(editingKey.number, key.number) &&
+              same(editingKey.colour, key.colour)) stopEdit(false);
+        }).catch(function(){});
+      });
+      acts.appendChild(del);
+    }
+    row.appendChild(acts);
     return row;
   }
-  document.getElementById('addPartColourRowBtn').addEventListener('click', addPartColourRow);
-  addPartColourRow();
-
-  document.getElementById('addPartBtn').addEventListener('click', function(){
-    var group = document.getElementById('partGroup').value;
-    var bike = document.getElementById('partBike').value;
-    var number = document.getElementById('partNumber').value.trim();
-    var name = document.getElementById('partName').value.trim();
-    var category = document.getElementById('partCategory').value;
-    var bikeName = document.getElementById('partBikeName').value.trim();
-    var mrp = document.getElementById('partMrp').value.trim();
-    var files = Array.prototype.slice.call(document.getElementById('partPhotos').files || []);
-    var colourRows = Array.prototype.slice.call(
-      document.querySelectorAll('#partColourRows .part-colour-row')).map(function(row){
-        return { name: row.querySelector('.pc-name').value.trim(),
-                 number: row.querySelector('.pc-number').value.trim(),
-                 file: row.querySelector('.pc-photo').files[0] || null };
-      }).filter(function(c){ return c.name || c.number || c.file; });
-    if (!group || !bike) { alert('Add the group and bike first (steps 1 and 2).'); return; }
-    if (!number) { alert('Please enter the part number.'); return; }
-    if (!name) { alert('Please enter the part name.'); return; }
-    if (!category) { alert('Please choose a category (add one in step 4).'); return; }
-    if (!bikeName) { alert('Please enter the bike name.'); return; }
-    if (!mrp) { alert('Please enter the MRP.'); return; }
-    if (!files.length) { alert('Please choose at least one part photo.'); return; }
-    if (colourRows.some(function(c){ return !c.name; })) {
-      alert('Please write the colour name for each part colour.'); return;
+  function renderList(){
+    var q = $('search').value.trim().toLowerCase();
+    function matches(it){
+      if (!q) return true;
+      return [it.company, it.bike, it.colour, it.category, it.partName, it.number]
+        .join(' ').toLowerCase().indexOf(q) >= 0;
     }
+    var saved = flattenItems(DATA, false);
+    var list = $('itemList'); list.innerHTML = '';
+    saved.filter(matches).forEach(function(it){ list.appendChild(itemRow(it)); });
+    if (!saved.length){
+      var note = document.createElement('div'); note.className = 'hint';
+      note.style.margin = '4px 0 12px';
+      note.textContent = 'No saved items yet. Sample items are below — edit one and save to make it real, or fill the form above.';
+      list.appendChild(note);
+      flattenItems(SAMPLE, true).filter(matches).forEach(function(it){ list.appendChild(itemRow(it)); });
+    }
+    $('empty').style.display = 'none';
+    renderManage();
+  }
+  /* Small cleanup for empty bikes, companies and unused categories,
+     so a wrong name typed once can be removed. */
+  function renderManage(){
+    var box = $('manage'); box.innerHTML = '';
+    var lines = [];
+    (DATA.groups || []).forEach(function(g){
+      if (!(g.bikes || []).length) lines.push({ label:'Company: ' + g.name, act:function(data){
+        data.groups = data.groups.filter(function(x){ return !same(x.name, g.name); });
+      }});
+      (g.bikes || []).forEach(function(b){
+        if (!(b.parts || []).length) lines.push({ label:'Bike: ' + g.name + ' ' + b.name + ' (no items)', act:function(data){
+          var gg = findGroup(data, g.name); if (!gg) return;
+          gg.bikes = gg.bikes.filter(function(x){ return !same(x.name, b.name); });
+        }});
+      });
+    });
+    (DATA.categories || []).forEach(function(c){
+      var used = flattenItems(DATA, false).some(function(it){ return same(it.category, c.name); });
+      if (!used) lines.push({ label:'Category: ' + c.name + ' (no items)', act:function(data){
+        data.categories = (data.categories || []).filter(function(x){ return !same(x.name, c.name); });
+      }});
+    });
+    if (!lines.length) return;
+    var head = document.createElement('div');
+    head.innerHTML = '<b>Empty names</b>';
+    box.appendChild(head);
+    lines.forEach(function(line){
+      var div = document.createElement('div');
+      div.textContent = line.label;
+      var btn = document.createElement('button'); btn.type = 'button';
+      btn.textContent = 'Remove';
+      btn.addEventListener('click', function(){
+        if (!confirm('Remove ' + line.label + '?')) return;
+        update('Remove ' + line.label, line.act).catch(function(){});
+      });
+      div.appendChild(btn); box.appendChild(div);
+    });
+  }
+  function drawAll(){
+    refreshDatalists(); refreshBikePreview(); refreshPartThumbs(); renderList();
+  }
+  $('search').addEventListener('input', renderList);
+  $('company').addEventListener('input', function(){ refreshDatalists(); refreshBikePreview(); });
+  $('bikeName').addEventListener('input', function(){ refreshDatalists(); refreshBikePreview(); });
+  $('colour').addEventListener('input', refreshBikePreview);
+  $('bikePhoto').addEventListener('change', refreshBikePreview);
+  $('partPhotos').addEventListener('change', refreshPartThumbs);
+
+  $('saveBtn').addEventListener('click', function(){
+    var it = {
+      company: $('company').value.trim(),
+      type: $('vehicleType').value,
+      bike: $('bikeName').value.trim(),
+      colour: $('colour').value.trim(),
+      category: $('category').value.trim(),
+      partName: $('partName').value.trim(),
+      number: $('partNumber').value.trim(),
+      mrp: $('mrp').value.trim()
+    };
+    var bikeFile = $('bikePhoto').files[0] || null;
+    var partFiles = Array.prototype.slice.call($('partPhotos').files || []).slice(0, 5);
+    var found = lookupBike(it.company, it.bike);
+    it.bikeImgKnown = found ? (found.bike.img || '') : '';
+    var knownColour = found ? (found.bike.colours || []).filter(function(c){ return same(c.name, it.colour); })[0] : null;
+    it.colourImgKnown = knownColour ? (knownColour.img || '') : '';
+
+    if (!it.company) { alert('Please enter the company name.'); return; }
+    if (!it.bike) { alert('Please enter the bike name.'); return; }
+    if (!it.colour) { alert('Please enter the colour.'); return; }
+    if (!found && !bikeFile) { alert('This is a new bike — please choose its photo.'); return; }
+    if (!it.category) { alert('Please enter the category.'); return; }
+    if (!it.partName) { alert('Please enter the part name.'); return; }
+    if (!it.number) { alert('Please enter the part number for this colour.'); return; }
+    if (!it.mrp) { alert('Please enter the MRP.'); return; }
+    if (!partFiles.length && !currentPhotos.length) { alert('Please choose at least one part photo (1–5).'); return; }
     if (!token()) { alert('Save your Graphix access key first (top of this page).'); return; }
-    var btn = document.getElementById('addPartBtn'); btn.disabled = true;
+
+    var btn = $('saveBtn'); btn.disabled = true;
     status('Saving… keep this page open.');
-    var photos = [], colours = [], step = Promise.resolve();
-    files.forEach(function(file, idx){
-      step = step.then(function(){ return uploadPhoto(file, name, idx); })
-                 .then(function(path){ photos.push(path); });
-    });
-    colourRows.forEach(function(c, idx){
-      step = step.then(function(){
-        return c.file ? uploadPhoto(c.file, name + ' ' + c.name, 100 + idx)
-                      : Promise.resolve('');
-      }).then(function(path){
-        var colour = { name: c.name, photos: path ? [path] : [] };
-        if (c.number) colour.number = c.number;
-        colours.push(colour);
-      });
-    });
-    step.then(function(){
-      return update('Add part: ' + number + ' ' + name, function(data){
-        var g = findGroup(data, group); if (!g) return;
-        var b = findBike(g, bike); if (!b) return;
-        b.parts = b.parts || [];
-        /* Same part number on the same bike: update it and merge the
-           colour options instead of making a duplicate part. */
-        var existing = b.parts.filter(function(x){
-          return String(x.number || '').toLowerCase() === number.toLowerCase();
-        })[0];
-        if (existing) {
-          existing.name = name; existing.category = category;
-          existing.bike = bikeName; existing.mrp = mrp; existing.photos = photos;
-          existing.colours = existing.colours || [];
-          colours.forEach(function(c){
-            var old = existing.colours.filter(function(x){
-              return x.name.toLowerCase() === c.name.toLowerCase();
-            })[0];
-            if (old) { if (c.photos.length) old.photos = c.photos;
-                       if (c.number) old.number = c.number; }
-            else existing.colours.push(c);
-          });
-        } else {
-          b.parts.push({ number: number, name: name, category: category, bike: bikeName,
-                         mrp: mrp, photos: photos, colours: colours });
-        }
-      });
-    }).then(function(){
-      ['partNumber','partName','partMrp'].forEach(function(id){ document.getElementById(id).value = ''; });
-      document.getElementById('partPhotos').value = '';
-      document.getElementById('partColourRows').innerHTML = '';
-      addPartColourRow();
-    }).catch(function(e){ status('Could not save: ' + e.message + ' — check the key and try again.'); })
+    var oldKey = editingKey;
+    (bikeFile ? uploadPhoto(bikeFile, it.company + ' ' + it.bike + ' ' + it.colour, 0)
+              : Promise.resolve(''))
+      .then(function(bikePhotoPath){
+        it.bikePhotoPath = bikePhotoPath;
+        if (!partFiles.length) return currentPhotos.slice();
+        var photos = [], step = Promise.resolve();
+        partFiles.forEach(function(file, idx){
+          step = step.then(function(){ return uploadPhoto(file, it.partName + ' ' + it.colour, idx + 1); })
+                     .then(function(path){ photos.push(path); });
+        });
+        return step.then(function(){ return photos; });
+      })
+      .then(function(photos){
+        it.photos = photos;
+        return update((oldKey ? 'Edit item: ' : 'Add item: ') + it.number + ' ' + it.partName, function(data){
+          if (oldKey) removeItem(data, oldKey);
+          insertItem(data, it);
+        });
+      })
+      .then(function(){
+        stopEdit(true);
+        status('Saved. The catalogue updates in about a minute. Add the next item, or change the colour for the same bike.');
+      })
+      .catch(function(e){ status('Could not save: ' + e.message + ' — check the key and try again.'); })
       .then(function(){ btn.disabled = false; });
   });
 
