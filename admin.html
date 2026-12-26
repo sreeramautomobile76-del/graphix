@@ -41,6 +41,9 @@
   .tree .c{color:var(--muted); margin-left:32px;}
   .tree .p{margin-left:32px;}
   .tree button{background:none; border:none; color:var(--red); font:inherit; font-size:13px; font-weight:800; cursor:pointer; margin-left:8px;}
+  .part-colour-row{border:1.5px dashed var(--line); border-radius:12px; padding:14px; margin-top:12px;}
+  .part-colour-row .remove-row{background:none; border:none; color:var(--red); font:inherit; font-size:13px; font-weight:800; cursor:pointer; margin-top:10px; padding:0;}
+  .add-row-btn{display:block; width:100%; margin-top:14px; padding:13px; border:1.5px dashed #cfcfd6; border-radius:12px; background:#fff; color:var(--black); font-size:15px; font-weight:900; cursor:pointer;}
   .empty{color:var(--muted); background:#fff; border:2px dashed #cfcfd6; border-radius:14px; padding:26px; text-align:center; line-height:1.6;}
 </style>
 </head>
@@ -57,7 +60,7 @@
 
 <div class="wrap">
   <h1>Admin</h1>
-  <p class="sub">Add in this order: <b>1. Company group → 2. Bike → 3. Colour → 4. Category → 5. Part</b>.
+  <p class="sub">Add in this order: <b>1. Company group → 2. Bike → 3. Bike colour → 4. Category → 5. Part</b>.
   Everything you save here appears in the catalogue for everyone — by bike and by category, from the same part.</p>
 
   <div class="note">
@@ -97,7 +100,7 @@
   </div>
 
   <div class="card">
-    <h2>3. Add Colour</h2>
+    <h2>3. Add Bike Colour</h2>
     <label for="colourGroup">Company group *</label>
     <select id="colourGroup"></select>
     <label for="colourBike">Bike *</label>
@@ -106,6 +109,7 @@
     <input id="colourName" type="text" placeholder="e.g. Black / Red / Blue">
     <label for="colourPhoto">Bike photo in this colour</label>
     <input id="colourPhoto" type="file" accept="image/*">
+    <div class="hint">Colours show as small options under the bike card, like Amazon. Tapping a colour changes the bike photo on the same card — no separate card per colour.</div>
     <button class="btn" id="addColourBtn" type="button">Save Colour</button>
   </div>
 
@@ -143,6 +147,10 @@
     <input id="partMrp" type="number" inputmode="numeric" placeholder="e.g. 350">
     <label for="partPhotos">Part photos (4-5 sides — customers can swipe to turn the part) *</label>
     <input id="partPhotos" type="file" accept="image/*" multiple>
+    <label>Part colour options</label>
+    <div class="hint">Optional. Add each colour with its photo — colours show as small options under the part, like Amazon, in both By Bike and By Category. If a colour has no photo, the main part photo is used.</div>
+    <div id="partColourRows"></div>
+    <button class="add-row-btn" id="addPartColourRowBtn" type="button">+ Add Colour Option</button>
     <button class="btn" id="addPartBtn" type="button">Save Part to Catalogue</button>
   </div>
 
@@ -192,7 +200,7 @@
         var model = p.model || 'General';
         if (!bikes[model]) bikes[model] = { name:model, img:'', colours:[], parts:[] };
         bikes[model].parts.push({ number:p.number||'', name:p.name||'', category:p.category||'', bike:model,
-          mrp:p.mrp||p.price||'', photos:(p.photos&&p.photos.length)?p.photos:(p.photo?[p.photo]:[]) });
+          mrp:p.mrp||p.price||'', photos:(p.photos&&p.photos.length)?p.photos:(p.photo?[p.photo]:[]), colours:p.colours||[] });
       });
       return withCategories({ groups:[{ name:'All Bikes', bikes:Object.keys(bikes).map(function(k){return bikes[k];}) }] });
     }
@@ -426,6 +434,20 @@
             }).catch(function(){});
           });
           tree.appendChild(pd);
+          (p.colours || []).forEach(function(pc){
+            var pcd = document.createElement('div'); pcd.className = 'c';
+            pcd.innerHTML = 'Part colour: ' + esc(pc.name) + '<button type="button">Remove</button>';
+            pcd.querySelector('button').addEventListener('click', function(){
+              if (!confirm('Remove part colour "' + pc.name + '"?')) return;
+              update('Remove part colour: ' + pc.name, function(data){
+                var gg = findGroup(data, g.name); if (!gg) return;
+                var bb = findBike(gg, b.name); if (!bb) return;
+                var pp = (bb.parts || [])[pi]; if (!pp) return;
+                pp.colours = (pp.colours || []).filter(function(x){ return x.name !== pc.name; });
+              }).catch(function(){});
+            });
+            tree.appendChild(pcd);
+          });
         });
       });
     });
@@ -516,6 +538,23 @@
       }).catch(function(e){ status('Could not save: ' + e.message); });
   });
 
+  function addPartColourRow(){
+    var row = document.createElement('div'); row.className = 'part-colour-row';
+    row.innerHTML =
+      '<label>Colour name</label>' +
+      '<input type="text" class="pc-name" placeholder="e.g. Black / Red / Blue">' +
+      '<label>Photo of the part in this colour</label>' +
+      '<input type="file" class="pc-photo" accept="image/*">' +
+      '<button type="button" class="remove-row">Remove this colour</button>';
+    row.querySelector('.remove-row').addEventListener('click', function(){
+      row.parentNode.removeChild(row);
+    });
+    document.getElementById('partColourRows').appendChild(row);
+    return row;
+  }
+  document.getElementById('addPartColourRowBtn').addEventListener('click', addPartColourRow);
+  addPartColourRow();
+
   document.getElementById('addPartBtn').addEventListener('click', function(){
     var group = document.getElementById('partGroup').value;
     var bike = document.getElementById('partBike').value;
@@ -525,6 +564,11 @@
     var bikeName = document.getElementById('partBikeName').value.trim();
     var mrp = document.getElementById('partMrp').value.trim();
     var files = Array.prototype.slice.call(document.getElementById('partPhotos').files || []);
+    var colourRows = Array.prototype.slice.call(
+      document.querySelectorAll('#partColourRows .part-colour-row')).map(function(row){
+        return { name: row.querySelector('.pc-name').value.trim(),
+                 file: row.querySelector('.pc-photo').files[0] || null };
+      }).filter(function(c){ return c.name || c.file; });
     if (!group || !bike) { alert('Add the group and bike first (steps 1 and 2).'); return; }
     if (!number) { alert('Please enter the part number.'); return; }
     if (!name) { alert('Please enter the part name.'); return; }
@@ -532,24 +576,56 @@
     if (!bikeName) { alert('Please enter the bike name.'); return; }
     if (!mrp) { alert('Please enter the MRP.'); return; }
     if (!files.length) { alert('Please choose at least one part photo.'); return; }
+    if (colourRows.some(function(c){ return !c.name; })) {
+      alert('Please write the colour name for each part colour photo.'); return;
+    }
     if (!token()) { alert('Save your Graphix access key first (top of this page).'); return; }
     var btn = document.getElementById('addPartBtn'); btn.disabled = true;
     status('Saving… keep this page open.');
-    var photos = [], step = Promise.resolve();
+    var photos = [], colours = [], step = Promise.resolve();
     files.forEach(function(file, idx){
       step = step.then(function(){ return uploadPhoto(file, name, idx); })
                  .then(function(path){ photos.push(path); });
+    });
+    colourRows.forEach(function(c, idx){
+      step = step.then(function(){
+        return c.file ? uploadPhoto(c.file, name + ' ' + c.name, 100 + idx)
+                      : Promise.resolve('');
+      }).then(function(path){
+        colours.push({ name: c.name, photos: path ? [path] : [] });
+      });
     });
     step.then(function(){
       return update('Add part: ' + number + ' ' + name, function(data){
         var g = findGroup(data, group); if (!g) return;
         var b = findBike(g, bike); if (!b) return;
         b.parts = b.parts || [];
-        b.parts.push({ number: number, name: name, category: category, bike: bikeName, mrp: mrp, photos: photos });
+        /* Same part number on the same bike: update it and merge the
+           colour options instead of making a duplicate part. */
+        var existing = b.parts.filter(function(x){
+          return String(x.number || '').toLowerCase() === number.toLowerCase();
+        })[0];
+        if (existing) {
+          existing.name = name; existing.category = category;
+          existing.bike = bikeName; existing.mrp = mrp; existing.photos = photos;
+          existing.colours = existing.colours || [];
+          colours.forEach(function(c){
+            var old = existing.colours.filter(function(x){
+              return x.name.toLowerCase() === c.name.toLowerCase();
+            })[0];
+            if (old) { if (c.photos.length) old.photos = c.photos; }
+            else existing.colours.push(c);
+          });
+        } else {
+          b.parts.push({ number: number, name: name, category: category, bike: bikeName,
+                         mrp: mrp, photos: photos, colours: colours });
+        }
       });
     }).then(function(){
       ['partNumber','partName','partMrp'].forEach(function(id){ document.getElementById(id).value = ''; });
       document.getElementById('partPhotos').value = '';
+      document.getElementById('partColourRows').innerHTML = '';
+      addPartColourRow();
     }).catch(function(e){ status('Could not save: ' + e.message + ' — check the key and try again.'); })
       .then(function(){ btn.disabled = false; });
   });

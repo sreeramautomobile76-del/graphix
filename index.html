@@ -75,6 +75,21 @@
   .bike-card img{width:100%;aspect-ratio:16/10;object-fit:contain}
   .bike-card h2{font-size:28px;font-weight:900}
   .bike-card p{color:var(--muted);font-size:13px;margin-top:2px}
+  /* Amazon-style colour options: one card, colour choices underneath.
+     Tapping a colour swaps the photo in place instead of opening a
+     separate card/page for every colour. */
+  .colour-options{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+  .colour-option{width:46px;height:46px;padding:3px;border:2px solid #e3e3e7;border-radius:12px;
+    background:#fff;cursor:pointer;overflow:hidden;transition:border-color .2s,box-shadow .2s,transform .2s}
+  .colour-option:hover{transform:translateY(-2px);border-color:#ffb3b7}
+  .colour-option.on{border-color:var(--red);box-shadow:0 0 0 2px rgba(224,35,42,.16)}
+  .colour-option img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
+  .colour-option .swatch{display:block;width:100%;height:100%;border-radius:8px;border:1px solid rgba(0,0,0,.08)}
+  .colour-name{color:#333;font-size:13px;font-weight:800;margin-top:8px;min-height:17px}
+  .cat-item .colour-options,.part .colour-options{gap:6px;margin-top:10px}
+  .cat-item .colour-option,.part .colour-option{width:38px;height:38px;border-radius:10px}
+  .detail .colour-options{margin-top:4px}
+  .detail .colour-name{margin-bottom:4px}
   .empty{text-align:center;color:var(--muted);padding:70px 10px 90px;font-size:16px;line-height:1.7}
   .stage{display:flex;align-items:center;min-height:calc(100vh - 150px);max-width:100%;
     overflow:hidden;overflow:clip;touch-action:pan-y}
@@ -387,11 +402,6 @@
     <div class="bikes" id="bikeList"></div>
     <div class="empty" id="bikesEmpty" style="display:none">Parts coming soon.<br>Ask on WhatsApp for your bike.</div>
   </section>
-  <section id="coloursView" class="view">
-    <button class="back" onclick="show('bikesView')">← Bikes</button>
-    <p class="hint" id="coloursHint">Choose your colour</p>
-    <div class="bikes" id="colourList"></div>
-  </section>
   <section id="partsView" class="view">
     <button class="back" id="partsBack">← Back</button>
     <div class="stage" id="stage">
@@ -409,6 +419,7 @@
       <div class="viewer" id="viewer"><img id="detailImg" alt=""></div>
       <div class="dots" id="dots"></div>
       <p class="swipe-hint" id="swipeHint"></p>
+      <div id="detailColours"></div>
       <h2 id="detailName"></h2>
       <p class="pnum" id="detailNumber"></p>
       <p class="model" id="detailModel"></p>
@@ -423,14 +434,26 @@
 </footer>
 <script>
 var WA='919626261852';
-function sampleParts(bike){return [
- {number:'GX-1001',name:'Front Mudguard',category:'Mudguard',bike:bike,mrp:'350',sample:true,photos:['sample-parts/mudguard-1.jpg','sample-parts/mudguard-2.jpg','sample-parts/mudguard-3.jpg']},
- {number:'GX-1002',name:'Side Panel',category:'Side Panel',bike:bike,mrp:'450',sample:true,photos:['sample-parts/side-panel.jpg']},
- {number:'GX-1003',name:'Tail Panel',category:'Tail Panel',bike:bike,mrp:'550',sample:true,photos:['sample-parts/tail-panel.jpg']},
- {number:'GX-1004',name:'Visor',category:'Visor',bike:bike,mrp:'650',sample:true,photos:['sample-parts/visor.jpg']},
- {number:'GX-1005',name:'Front Mudguard',category:'Mudguard',bike:bike,mrp:'350',sample:true,photos:['sample-parts/mudguard-2.jpg','sample-parts/mudguard-3.jpg','sample-parts/mudguard-1.jpg']},
- {number:'GX-1006',name:'Side Panel',category:'Side Panel',bike:bike,mrp:'450',sample:true,photos:['sample-parts/side-panel.jpg']},
- {number:'GX-1007',name:'Tail Panel',category:'Tail Panel',bike:bike,mrp:'550',sample:true,photos:['sample-parts/tail-panel.jpg']}];}
+function samplePartColours(photos){return [
+ {name:'Black',photos:photos,filter:'grayscale(1) brightness(.8)',sample:true},
+ {name:'Red',photos:photos,filter:'hue-rotate(140deg) saturate(1.5)',sample:true},
+ {name:'Blue',photos:photos,filter:'hue-rotate(45deg) saturate(1.4)',sample:true}];}
+function sampleParts(bike){
+  var mud=['sample-parts/mudguard-1.jpg','sample-parts/mudguard-2.jpg','sample-parts/mudguard-3.jpg'];
+  var mud2=['sample-parts/mudguard-2.jpg','sample-parts/mudguard-3.jpg','sample-parts/mudguard-1.jpg'];
+  var side=['sample-parts/side-panel.jpg'],tail=['sample-parts/tail-panel.jpg'],visor=['sample-parts/visor.jpg'];
+  return [
+ {number:'GX-1001',name:'Front Mudguard',category:'Mudguard',bike:bike,mrp:'350',sample:true,photos:mud,colours:samplePartColours(mud)},
+ {number:'GX-1002',name:'Side Panel',category:'Side Panel',bike:bike,mrp:'450',sample:true,photos:side,colours:samplePartColours(side)},
+ {number:'GX-1003',name:'Tail Panel',category:'Tail Panel',bike:bike,mrp:'550',sample:true,photos:tail,colours:samplePartColours(tail)},
+ {number:'GX-1004',name:'Visor',category:'Visor',bike:bike,mrp:'650',sample:true,photos:visor,colours:samplePartColours(visor)},
+ {number:'GX-1005',name:'Front Mudguard',category:'Mudguard',bike:bike,mrp:'350',sample:true,photos:mud2,colours:samplePartColours(mud2)},
+ {number:'GX-1006',name:'Side Panel',category:'Side Panel',bike:bike,mrp:'450',sample:true,photos:side,colours:samplePartColours(side)},
+ {number:'GX-1007',name:'Tail Panel',category:'Tail Panel',bike:bike,mrp:'550',sample:true,photos:tail,colours:samplePartColours(tail)}];}
+function sampleBikeColours(img){return [
+ {name:'Black',img:img,filter:'grayscale(1) brightness(.75)',sample:true},
+ {name:'Red',img:img,filter:'hue-rotate(140deg) saturate(1.4)',sample:true},
+ {name:'Blue',img:img,filter:'hue-rotate(40deg) saturate(1.3)',sample:true}];}
 var DEFAULT_CATEGORIES=[
  {name:'Visor',img:'home-assets/category-visor.webp'},
  {name:'Mudguard',img:'home-assets/category-mudguard.webp'},
@@ -445,22 +468,74 @@ var SAMPLE={categories:DEFAULT_CATEGORIES,groups:[
       {name:'Red',img:'bikes/splendor.jpg',filter:'hue-rotate(140deg) saturate(1.4)',sample:true},
       {name:'Blue',img:'bikes/splendor.jpg',filter:'hue-rotate(40deg) saturate(1.3)',sample:true}],
     parts:sampleParts('Hero Splendor')},
-   {name:'Passion Pro',img:'bikes/passion-pro.webp',sample:true,colours:[],parts:sampleParts('Hero Passion Pro')},
-   {name:'CD Deluxe',img:'bikes/cd-deluxe.webp',sample:true,colours:[],parts:sampleParts('Hero CD Deluxe')},
-   {name:'Glamour',img:'bikes/glamour.webp',sample:true,colours:[],parts:sampleParts('Hero Glamour')}]},
+   {name:'Passion Pro',img:'bikes/passion-pro.webp',sample:true,colours:sampleBikeColours('bikes/passion-pro.webp'),parts:sampleParts('Hero Passion Pro')},
+   {name:'CD Deluxe',img:'bikes/cd-deluxe.webp',sample:true,colours:sampleBikeColours('bikes/cd-deluxe.webp'),parts:sampleParts('Hero CD Deluxe')},
+   {name:'Glamour',img:'bikes/glamour.webp',sample:true,colours:sampleBikeColours('bikes/glamour.webp'),parts:sampleParts('Hero Glamour')}]},
  {name:'Honda',bikes:[
-   {name:'Activa',img:'bikes/activa.jpg',sample:true,colours:[],parts:sampleParts('Honda Activa')}]},
+   {name:'Activa',img:'bikes/activa.jpg',sample:true,colours:sampleBikeColours('bikes/activa.jpg'),parts:sampleParts('Honda Activa')}]},
  {name:'TVS',bikes:[]},
  {name:'Bajaj',bikes:[
-   {name:'Pulsar',img:'bikes/pulsar.jpg',sample:true,colours:[],parts:sampleParts('Bajaj Pulsar')}]},
+   {name:'Pulsar',img:'bikes/pulsar.jpg',sample:true,colours:sampleBikeColours('bikes/pulsar.jpg'),parts:sampleParts('Bajaj Pulsar')}]},
  {name:'Yamaha',bikes:[]},
  {name:'Suzuki',bikes:[]},
  {name:'Mahindra',bikes:[]}
 ]};
-var DATA=SAMPLE,curGroup=null,curBike=null,curColour=null,curPart=null,photoIdx=0,partsBackTo='bikesView',partBackTo='partsView',homeMode='bike';
+var DATA=SAMPLE,curGroup=null,curBike=null,curColour=null,curPart=null,curPartColour=null,photoIdx=0,partsBackTo='bikesView',partBackTo='partsView',homeMode='bike';
 function show(id){document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.id===id)});window.scrollTo({top:0})}
 function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML}
 function partPhotos(p){return (p.photos&&p.photos.length)?p.photos:(p.photo?[p.photo]:[])}
+function colourPhotos(c,fallback){
+  if(!c)return fallback||[];
+  if(c.photos&&c.photos.length)return c.photos;
+  if(c.img)return [c.img];
+  if(c.photo)return [c.photo];
+  return fallback||[];
+}
+var SWATCHES={black:'#151515',red:'#d92323',blue:'#2563eb',grey:'#8a8a8a',gray:'#8a8a8a',
+  silver:'#c9ccd1',white:'#ffffff',teal:'#0f766e',green:'#1f9d55',yellow:'#f5c518',
+  orange:'#f97316',brown:'#7c4a21',gold:'#c9a227',pink:'#ec4899',purple:'#7c3aed',maroon:'#7f1d1d'};
+function colourSwatch(c){
+  if(c.swatch)return c.swatch;
+  var name=String(c.name||'').toLowerCase();
+  for(var k in SWATCHES)if(name.indexOf(k)>=0)return SWATCHES[k];
+  return '#dddddd';
+}
+/* Builds the colour choices under a card. onSelect(colour, index) runs
+   on tap and once at the start with the first colour, so the card photo
+   and the selected ring always agree. Returns null when there are no
+   colours, so cards without colours look exactly as before. */
+function colourOptions(colours,fallbackPhotos,onSelect){
+  if(!colours||!colours.length)return null;
+  var wrap=document.createElement('div');
+  var row=document.createElement('div');row.className='colour-options';
+  var label=document.createElement('p');label.className='colour-name';
+  var buttons=[];
+  function choose(i){
+    buttons.forEach(function(b,j){b.classList.toggle('on',j===i)});
+    label.textContent='Colour: '+colours[i].name;
+    onSelect(colours[i],i);
+  }
+  colours.forEach(function(c,i){
+    var b=document.createElement('button');
+    b.type='button';b.className='colour-option';b.title=c.name;
+    b.setAttribute('aria-label','Colour '+c.name);
+    var photos=colourPhotos(c,fallbackPhotos);
+    if(photos.length){
+      var im=document.createElement('img');im.alt=c.name;im.src=photos[0];
+      if(c.filter)im.style.filter=c.filter;
+      b.appendChild(im);
+    }else{
+      var sw=document.createElement('span');sw.className='swatch';
+      sw.style.background=colourSwatch(c);b.appendChild(sw);
+    }
+    b.addEventListener('click',function(e){e.stopPropagation();choose(i)});
+    b.addEventListener('pointerdown',function(e){e.stopPropagation()});
+    buttons.push(b);row.appendChild(b);
+  });
+  wrap.appendChild(row);wrap.appendChild(label);
+  choose(0);
+  return wrap;
+}
 /* Old format was a plain list of parts; keep those parts safe in the new structure. */
 function withCategories(data){
   if(!Array.isArray(data.categories)||!data.categories.length)
@@ -482,7 +557,7 @@ function normalize(data){
       var model=p.model||'General';
       if(!bikes[model])bikes[model]={name:model,img:'',colours:[],parts:[]};
       bikes[model].parts.push({number:p.number||'',name:p.name||'',category:p.category||'',bike:model,
-        mrp:p.mrp||p.price||'',photos:partPhotos(p)});
+        mrp:p.mrp||p.price||'',photos:partPhotos(p),colours:p.colours||[]});
     });
     return withCategories({groups:[{name:'All Bikes',bikes:Object.keys(bikes).map(function(k){return bikes[k]})}]});
   }
@@ -540,18 +615,25 @@ function openCategory(cat){
     head.textContent=row.group.name;wrap.appendChild(head);
     var el=document.createElement('div');el.className='cat-row';
     row.items.forEach(function(it){
-      var p=it.part,photos=partPhotos(p);
+      var p=it.part,photos=partPhotos(p),selectedColour=null;
       var card=document.createElement('div');card.className='cat-item';
       card.innerHTML=(photos.length?'<img alt="">':'')+'<h3></h3><p class="cbike"></p>'+
         (p.number?'<p>'+esc(p.number)+'</p>':'')+
         ((p.mrp||p.price)?'<p>MRP ₹'+esc(p.mrp||p.price)+'</p>':'')+
         (p.sample?'<span class="sample-tag">Sample</span>':'');
-      if(photos.length)card.querySelector('img').src=photos[0];
+      var cardImg=card.querySelector('img');
+      if(cardImg)cardImg.src=photos[0];
       card.querySelector('h3').textContent=p.name;
       card.querySelector('.cbike').textContent=p.bike||(it.group.name+' '+it.bike.name);
+      var opts=colourOptions(p.colours,photos,function(c){
+        selectedColour=c;
+        var cp=colourPhotos(c,photos);
+        if(cardImg&&cp.length){cardImg.src=cp[0];cardImg.style.filter=c.filter||'';}
+      });
+      if(opts)card.appendChild(opts);
       card.onclick=function(){
         curGroup=it.group;curBike=it.bike;curColour=null;
-        openPart(p,'categoryView');
+        openPart(p,'categoryView',selectedColour);
       };
       el.appendChild(card);
     });
@@ -597,35 +679,35 @@ function openGroup(g){
   var bikes=g.bikes||[];
   document.getElementById('bikesEmpty').style.display=bikes.length?'none':'block';
   bikes.forEach(function(b){
+    /* One card per bike model. Its colours sit under the card,
+       Amazon-style; tapping a colour swaps this card's photo. */
+    var selectedColour=null;
     var c=document.createElement('div');c.className='bike-card';
     c.innerHTML=(b.img?'<img alt="">':'')+'<h2></h2><p></p>'+(b.sample?'<span class="sample-tag">Sample</span>':'');
-    if(b.img){c.querySelector('img').src=b.img;c.querySelector('img').alt=g.name+' '+b.name;}
+    var cardImg=c.querySelector('img');
+    if(cardImg){cardImg.src=b.img;cardImg.alt=g.name+' '+b.name;}
     c.querySelector('h2').textContent=b.name;
     c.querySelector('p').textContent=g.name+' '+b.name;
-    c.onclick=function(){openBike(b,c)};list.appendChild(c);
+    var opts=colourOptions(b.colours,b.img?[b.img]:[],function(col){
+      selectedColour=col;
+      if(cardImg){
+        cardImg.src=col.img||b.img||'';
+        cardImg.alt=g.name+' '+b.name+' '+col.name;
+        cardImg.style.filter=col.filter||'';
+      }
+    });
+    if(opts)c.appendChild(opts);
+    c.onclick=function(){
+      curBike=b;
+      openParts(selectedColour,c);
+    };
+    list.appendChild(c);
   });
   show('bikesView');
 }
-function openBike(b,cardEl){
-  curBike=b;curColour=null;
-  var colours=b.colours||[];
-  if(!colours.length){openParts(null,cardEl);return;}
-  document.getElementById('coloursHint').textContent=b.name+' — Choose your colour';
-  var list=document.getElementById('colourList');list.innerHTML='';list.scrollLeft=0;
-  colours.forEach(function(col){
-    var c=document.createElement('div');c.className='bike-card';
-    c.innerHTML=(col.img?'<img alt="">':'')+'<h2></h2><p></p>'+(col.sample?'<span class="sample-tag">Sample</span>':'');
-    if(col.img){var im=c.querySelector('img');im.src=col.img;im.alt=b.name+' '+col.name;
-      if(col.filter)im.style.filter=col.filter;}
-    c.querySelector('h2').textContent=col.name;
-    c.querySelector('p').textContent=b.name;
-    c.onclick=function(){openParts(col,c)};list.appendChild(c);
-  });
-  show('coloursView');
-}
 function openParts(col,cardEl){
   curColour=col;
-  partsBackTo=col?'coloursView':'bikesView';
+  partsBackTo='bikesView';
   document.getElementById('partsBack').onclick=function(){show(partsBackTo)};
   var img=(col&&col.img)||curBike.img||'';
   var stageImg=document.getElementById('stageImg');
@@ -641,14 +723,21 @@ function openParts(col,cardEl){
   parts.forEach(function(p,i){
     var el=document.createElement('div');el.className='part part-in';
     el.style.animationDelay=(0.30+i*0.07)+'s';
-    var photos=partPhotos(p);
+    var photos=partPhotos(p),selectedColour=null;
     el.innerHTML=(photos.length?'<img alt="">':'')+'<h3></h3>'+
       (p.number?'<p class="pnum">'+esc(p.number)+'</p>':'')+
       ((p.mrp||p.price)?'<p class="price">MRP ₹'+esc(p.mrp||p.price)+'</p>':'')+
       (p.sample?'<span class="sample-tag">Sample</span>':'');
-    if(photos.length)el.querySelector('img').src=photos[0];
+    var partImg=el.querySelector('img');
+    if(partImg)partImg.src=photos[0];
     el.querySelector('h3').textContent=p.name;
-    el.onclick=function(){openPart(p)};
+    var opts=colourOptions(p.colours,photos,function(c){
+      selectedColour=c;
+      var cp=colourPhotos(c,photos);
+      if(partImg&&cp.length){partImg.src=cp[0];partImg.style.filter=c.filter||'';}
+    });
+    if(opts)el.appendChild(opts);
+    el.onclick=function(){openPart(p,null,selectedColour)};
     curve.appendChild(el);
   });
   curve.scrollTop=0;
@@ -739,21 +828,51 @@ window.addEventListener('resize',arc);
     if(window.scrollX!==0)window.scrollTo(0,window.scrollY);
   },{passive:true});
 })();
-function openPart(p,backTo){
+function openPart(p,backTo,partColour){
   curPart=p;photoIdx=0;partBackTo=backTo||'partsView';
+  curPartColour=partColour||((p.colours&&p.colours.length)?p.colours[0]:null);
   var bikeName=p.bike||(curGroup.name+' '+curBike.name);
   document.getElementById('detailName').textContent=p.name;
   document.getElementById('detailNumber').textContent=p.number?'Part No. '+p.number:'';
-  document.getElementById('detailModel').textContent=bikeName+(curColour?' · '+curColour.name:'')+(p.sample?' · Sample part':'');
   var mrp=p.mrp||p.price||'';
   document.getElementById('detailPrice').textContent=mrp?'MRP ₹'+mrp:'';
-  var msg='Hello GRAPHIX, I want to order: '+(p.number?p.number+' — ':'')+p.name+' ('+bikeName+')'+(mrp?' — MRP ₹'+mrp:'');
-  document.getElementById('detailWa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(msg);
+  function refreshDetailText(){
+    document.getElementById('detailModel').textContent=bikeName+
+      (curColour?' · '+curColour.name:'')+
+      (curPartColour?' · Colour: '+curPartColour.name:'')+
+      (p.sample?' · Sample part':'');
+    var msg='Hello GRAPHIX, I want to order: '+(p.number?p.number+' — ':'')+p.name+
+      ' ('+bikeName+(curColour?' · '+curColour.name:'')+')'+
+      (curPartColour?' — Colour: '+curPartColour.name:'')+
+      (mrp?' — MRP ₹'+mrp:'');
+    document.getElementById('detailWa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(msg);
+  }
+  /* Colour choices on the detail page too; the colour tapped on the
+     card stays selected here. */
+  var holder=document.getElementById('detailColours');holder.innerHTML='';
+  var startColour=curPartColour;
+  var opts=colourOptions(p.colours,partPhotos(p),function(c){
+    curPartColour=c;photoIdx=0;drawPhoto();refreshDetailText();
+  });
+  if(opts){
+    holder.appendChild(opts);
+    var startIdx=(p.colours||[]).indexOf(startColour);
+    if(startIdx>0){
+      var btns=holder.querySelectorAll('.colour-option');
+      if(btns[startIdx])btns[startIdx].click();
+    }
+  }
+  refreshDetailText();
   drawPhoto();document.getElementById('partsView').classList.remove('no-anim');show('partView');
 }
+function effectivePartPhotos(){
+  return colourPhotos(curPartColour,partPhotos(curPart));
+}
 function drawPhoto(){
-  var photos=partPhotos(curPart);
-  document.getElementById('detailImg').src=photos[photoIdx]||'';
+  var photos=effectivePartPhotos();
+  var img=document.getElementById('detailImg');
+  img.src=photos[photoIdx]||'';
+  img.style.filter=(curPartColour&&curPartColour.filter)?curPartColour.filter:'';
   var dots=document.getElementById('dots');dots.innerHTML='';
   photos.forEach(function(_,i){var s=document.createElement('span');if(i===photoIdx)s.className='on';dots.appendChild(s)});
   document.getElementById('swipeHint').textContent=photos.length>1?'Swipe / drag to turn the part':'';
@@ -763,7 +882,7 @@ viewer.addEventListener('pointerdown',function(e){dragX=e.clientX});
 viewer.addEventListener('pointerup',function(e){
   if(dragX===null)return;
   var dx=e.clientX-dragX;dragX=null;
-  var photos=partPhotos(curPart);
+  var photos=effectivePartPhotos();
   if(photos.length<2||Math.abs(dx)<24)return;
   photoIdx=(photoIdx+(dx<0?1:-1)+photos.length)%photos.length;
   drawPhoto();
@@ -802,7 +921,7 @@ function attachRowDrag(row){
     }
   },{passive:false});
 }
-['bikeList','colourList'].forEach(function(id){attachRowDrag(document.getElementById(id))});
+['bikeList'].forEach(function(id){attachRowDrag(document.getElementById(id))});
 drawGroups();
 fetch('parts.json?t='+Date.now(),{cache:'no-store'})
   .then(function(r){return r.ok?r.json():null})
