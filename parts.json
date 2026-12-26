@@ -1,1 +1,26 @@
-[]
+{
+  "groups": [
+    {
+      "name": "Hero",
+      "bikes": []
+    }
+  ],
+  "categories": [
+    {
+      "name": "Visor",
+      "img": "sample-parts/visor.jpg"
+    },
+    {
+      "name": "Mudguard",
+      "img": "sample-parts/mudguard-1.jpg"
+    },
+    {
+      "name": "Side Panel",
+      "img": "sample-parts/side-panel.jpg"
+    },
+    {
+      "name": "Tail Panel",
+      "img": "sample-parts/tail-panel.jpg"
+    }
+  ]
+}
