@@ -148,7 +148,7 @@
     <label for="partPhotos">Part photos (4-5 sides — customers can swipe to turn the part) *</label>
     <input id="partPhotos" type="file" accept="image/*" multiple>
     <label>Part colour options</label>
-    <div class="hint">Optional. Add each colour with its photo — colours show as small options under the part, like Amazon, in both By Bike and By Category. If a colour has no photo, the main part photo is used.</div>
+    <div class="hint">Optional. Add each colour with its own part number and photo. Every colour has its own part number — on the part page, changing the colour changes the part number too. If a colour's part number is left blank, the main part number above is used. Colour options show on the part page in By Category; in By Bike the colour is chosen on the bike card.</div>
     <div id="partColourRows"></div>
     <button class="add-row-btn" id="addPartColourRowBtn" type="button">+ Add Colour Option</button>
     <button class="btn" id="addPartBtn" type="button">Save Part to Catalogue</button>
@@ -436,7 +436,8 @@
           tree.appendChild(pd);
           (p.colours || []).forEach(function(pc){
             var pcd = document.createElement('div'); pcd.className = 'c';
-            pcd.innerHTML = 'Part colour: ' + esc(pc.name) + '<button type="button">Remove</button>';
+            pcd.innerHTML = 'Part colour: ' + esc(pc.name) +
+              (pc.number ? ' — ' + esc(pc.number) : '') + '<button type="button">Remove</button>';
             pcd.querySelector('button').addEventListener('click', function(){
               if (!confirm('Remove part colour "' + pc.name + '"?')) return;
               update('Remove part colour: ' + pc.name, function(data){
@@ -543,6 +544,8 @@
     row.innerHTML =
       '<label>Colour name</label>' +
       '<input type="text" class="pc-name" placeholder="e.g. Black / Red / Blue">' +
+      '<label>Part number for this colour</label>' +
+      '<input type="text" class="pc-number" placeholder="e.g. GX-1001-BLK">' +
       '<label>Photo of the part in this colour</label>' +
       '<input type="file" class="pc-photo" accept="image/*">' +
       '<button type="button" class="remove-row">Remove this colour</button>';
@@ -567,8 +570,9 @@
     var colourRows = Array.prototype.slice.call(
       document.querySelectorAll('#partColourRows .part-colour-row')).map(function(row){
         return { name: row.querySelector('.pc-name').value.trim(),
+                 number: row.querySelector('.pc-number').value.trim(),
                  file: row.querySelector('.pc-photo').files[0] || null };
-      }).filter(function(c){ return c.name || c.file; });
+      }).filter(function(c){ return c.name || c.number || c.file; });
     if (!group || !bike) { alert('Add the group and bike first (steps 1 and 2).'); return; }
     if (!number) { alert('Please enter the part number.'); return; }
     if (!name) { alert('Please enter the part name.'); return; }
@@ -577,7 +581,7 @@
     if (!mrp) { alert('Please enter the MRP.'); return; }
     if (!files.length) { alert('Please choose at least one part photo.'); return; }
     if (colourRows.some(function(c){ return !c.name; })) {
-      alert('Please write the colour name for each part colour photo.'); return;
+      alert('Please write the colour name for each part colour.'); return;
     }
     if (!token()) { alert('Save your Graphix access key first (top of this page).'); return; }
     var btn = document.getElementById('addPartBtn'); btn.disabled = true;
@@ -592,7 +596,9 @@
         return c.file ? uploadPhoto(c.file, name + ' ' + c.name, 100 + idx)
                       : Promise.resolve('');
       }).then(function(path){
-        colours.push({ name: c.name, photos: path ? [path] : [] });
+        var colour = { name: c.name, photos: path ? [path] : [] };
+        if (c.number) colour.number = c.number;
+        colours.push(colour);
       });
     });
     step.then(function(){
@@ -613,7 +619,8 @@
             var old = existing.colours.filter(function(x){
               return x.name.toLowerCase() === c.name.toLowerCase();
             })[0];
-            if (old) { if (c.photos.length) old.photos = c.photos; }
+            if (old) { if (c.photos.length) old.photos = c.photos;
+                       if (c.number) old.number = c.number; }
             else existing.colours.push(c);
           });
         } else {
