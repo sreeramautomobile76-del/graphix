@@ -41,7 +41,7 @@
     .fly-bike{transition:none}
   }
   .hint{text-align:center;color:var(--muted);font-size:14px;letter-spacing:2px;text-transform:uppercase;margin:34px 0 6px}
-  .groups{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:22px 0 60px;max-width:900px;margin:0 auto}
+  .groups{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:16px 0 18px;max-width:1100px;margin:0 auto}
   .group-card{cursor:pointer;text-align:center;padding:44px 10px;border:1px solid var(--line);border-radius:24px;transition:transform .35s ease,box-shadow .35s ease,border-color .35s}
   .group-card:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(0,0,0,.08);border-color:#ffd7d9}
   .group-card h2{font-size:clamp(22px,3.4vw,34px);font-weight:900;letter-spacing:1px;text-transform:uppercase}
@@ -97,14 +97,45 @@
   .detail .price{font-size:24px;font-weight:900;margin:12px 0 20px}
   .wa-btn{display:inline-block;background:var(--green);color:#fff;text-decoration:none;font-weight:900;font-size:17px;padding:16px 34px;border-radius:99px;box-shadow:0 14px 30px rgba(37,211,102,.35)}
   .swipe-hint{color:var(--muted);font-size:13px;margin-top:6px}
-  /* By Bike / By Category choice on the first screen. */
-  .mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:900px;margin:26px auto 4px}
-  .mode-card{cursor:pointer;text-align:center;padding:26px 10px;border:1.5px solid var(--line);border-radius:24px;background:#fff;transition:transform .35s ease,box-shadow .35s ease,border-color .35s}
+  /* Attractive home: hero, By Bike / By Category choice, category
+     cards and a WhatsApp button. Everything stays inside the page
+     width; only the existing inner rows scroll sideways. */
+  .hero{position:relative;overflow:hidden;overflow:clip;margin:22px auto 18px;max-width:1100px;
+    border:1px solid #f0e3e4;border-radius:30px;padding:34px 38px;
+    background:radial-gradient(circle at 88% 18%,rgba(224,35,42,.13),transparent 34%),
+      linear-gradient(135deg,#fff 0%,#fff7f7 58%,#f7f7f8 100%);
+    display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:center;gap:18px}
+  .hero:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--red)}
+  .hero-copy{position:relative;z-index:1;min-width:0}
+  .hero-kicker{color:var(--red);font-size:12px;font-weight:900;letter-spacing:3px;text-transform:uppercase}
+  .hero h1{font-size:clamp(38px,5.4vw,64px);line-height:.98;font-weight:950;letter-spacing:-1.5px;margin:10px 0 12px}
+  .hero h1 span{color:var(--red)}
+  .hero-copy p{color:#555;font-size:16px;line-height:1.55;max-width:430px}
+  .hero-points{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .hero-points span{background:#fff;border:1px solid #f0d9db;color:#333;border-radius:99px;
+    padding:7px 11px;font-size:12px;font-weight:800}
+  .hero-bike{min-width:0;text-align:center}
+  .hero-bike img{display:block;width:100%;max-height:330px;object-fit:contain;mix-blend-mode:multiply;
+    filter:drop-shadow(0 22px 22px rgba(0,0,0,.13))}
+  .home-section{max-width:1100px;margin:0 auto;scroll-margin-top:82px}
+  .home-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:30px 2px 4px}
+  .home-head h2{font-size:clamp(24px,3vw,34px);font-weight:950;letter-spacing:-.5px}
+  .home-head p{color:var(--muted);font-size:13px;font-weight:700;text-align:right}
+  .home-cta{text-align:center;padding:8px 0 58px}
+  .home-cta p{color:var(--muted);font-size:14px;margin-bottom:14px}
+  .mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:1100px;margin:0 auto}
+  .mode-card{position:relative;overflow:hidden;overflow:clip;cursor:pointer;text-align:left;
+    padding:18px;border:1.5px solid var(--line);border-radius:26px;background:#fff;
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.82fr);align-items:center;gap:10px;
+    transition:transform .35s ease,box-shadow .35s ease,border-color .35s}
+  .mode-card:after{content:"→";position:absolute;right:16px;top:12px;color:var(--red);
+    font-size:22px;font-weight:900}
   .mode-card:hover{transform:translateY(-4px);box-shadow:0 24px 50px rgba(0,0,0,.08)}
   .mode-card.on{border-color:var(--red);box-shadow:0 18px 40px rgba(224,35,42,.12)}
-  .mode-card h2{font-size:clamp(20px,3vw,28px);font-weight:900;letter-spacing:1px;text-transform:uppercase}
-  .mode-card p{color:var(--muted);font-size:13px;margin-top:5px}
-  .categories{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:22px 0 60px;max-width:1000px;margin:0 auto}
+  .mode-card img{width:100%;height:118px;object-fit:contain;mix-blend-mode:multiply}
+  .mode-card h2{font-size:clamp(21px,3vw,30px);font-weight:950;letter-spacing:.5px;text-transform:uppercase}
+  .mode-card p{color:var(--muted);font-size:13px;line-height:1.45;margin-top:5px}
+  .categories{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:16px 0 8px;max-width:1100px;margin:0 auto}
   .cat-card{cursor:pointer;text-align:center;padding:18px 10px 16px;border:1px solid var(--line);border-radius:24px;transition:transform .35s ease,box-shadow .35s ease,border-color .35s}
   .cat-card:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(0,0,0,.08);border-color:#ffd7d9}
   .cat-card img{width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:16px}
@@ -128,9 +159,23 @@
   footer a{color:var(--black);font-weight:700;text-decoration:none;overflow-wrap:anywhere}
   @media(max-width:760px){
     .head img{height:36px}
-    .groups{grid-template-columns:repeat(2,1fr)}
-    .categories{grid-template-columns:repeat(2,1fr)}
-    .mode-card{padding:20px 6px}
+    .hero{margin-top:14px;padding:24px 18px 12px;border-radius:26px;
+      grid-template-columns:1fr;gap:2px;text-align:center}
+    .hero-copy p{margin:0 auto;font-size:14px}
+    .hero-points{justify-content:center;margin-top:14px}
+    .hero-bike img{max-height:205px}
+    .mode-switch{gap:10px}
+    .mode-card{grid-template-columns:1fr;padding:15px 12px 10px;text-align:center;border-radius:22px}
+    .mode-card:after{right:11px;top:8px;font-size:18px}
+    .mode-card img{height:82px;order:-1}
+    .mode-card h2{font-size:19px}
+    .mode-card p{font-size:12px}
+    .home-head{align-items:start;margin-top:26px}
+    .home-head p{display:none}
+    .groups{grid-template-columns:repeat(2,1fr);gap:10px}
+    .group-card{padding:30px 6px;border-radius:20px}
+    .categories{grid-template-columns:repeat(2,1fr);gap:10px}
+    .cat-card{padding:13px 8px 12px;border-radius:20px}
     .cat-item{flex-basis:158px}
     .bikes{display:grid;grid-template-columns:1fr;gap:0;width:auto;margin-left:0;
       overflow:visible;padding:10px 0 30px;cursor:default}
@@ -159,17 +204,43 @@
 </div></header>
 <main>
   <section id="home" class="view on">
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="hero-kicker">Graphix · Since 2020</p>
+        <h1>Fiber Parts <span>Catalogue</span></h1>
+        <p>Find the right part by bike or category, then order easily on WhatsApp.</p>
+        <div class="hero-points">
+          <span>Part Number</span><span>MRP</span><span>WhatsApp Order</span>
+        </div>
+      </div>
+      <div class="hero-bike"><img src="bikes/pulsar.jpg" alt="Motorcycle"></div>
+    </div>
     <div class="mode-switch">
       <div class="mode-card on" id="modeBike" onclick="setMode('bike')">
-        <h2>By Bike</h2><p>Company · Bike · Colour</p>
+        <div><h2>By Bike</h2><p>Company · Bike · Colour</p></div>
+        <img src="bikes/splendor.jpg" alt="Bike">
       </div>
       <div class="mode-card" id="modeCategory" onclick="setMode('category')">
-        <h2>By Category</h2><p>Visor · Mudguard · Panel</p>
+        <div><h2>By Category</h2><p>Visor · Mudguard · Panel</p></div>
+        <img src="sample-parts/visor.jpg" alt="Visor">
       </div>
     </div>
-    <p class="hint" id="homeHint">Choose your company</p>
-    <div class="groups" id="groupList"></div>
-    <div class="categories" id="categoryList" style="display:none"></div>
+    <div class="home-section" id="homeCategories">
+      <div class="home-head">
+        <h2>Shop by Category</h2><p>Tap a part type</p>
+      </div>
+      <div class="categories" id="categoryList"></div>
+    </div>
+    <div class="home-section" id="homeCompanies">
+      <div class="home-head">
+        <h2>Choose Your Company</h2><p id="homeHint">Then choose your bike</p>
+      </div>
+      <div class="groups" id="groupList"></div>
+    </div>
+    <div class="home-cta">
+      <p>Need help finding a part?</p>
+      <a class="wa-btn" href="https://wa.me/919626261852?text=Hello%20GRAPHIX%2C%20I%20need%20help%20finding%20a%20fiber%20part." target="_blank" rel="noopener">Order on WhatsApp</a>
+    </div>
   </section>
   <section id="categoryView" class="view">
     <button class="back" onclick="show('home')">← Categories</button>
@@ -288,10 +359,8 @@ function setMode(mode){
   homeMode=mode;
   document.getElementById('modeBike').classList.toggle('on',mode==='bike');
   document.getElementById('modeCategory').classList.toggle('on',mode==='category');
-  document.getElementById('groupList').style.display=mode==='bike'?'':'none';
-  document.getElementById('categoryList').style.display=mode==='category'?'':'none';
-  document.getElementById('homeHint').textContent=
-    mode==='bike'?'Choose your company':'Choose your category';
+  var target=document.getElementById(mode==='bike'?'homeCompanies':'homeCategories');
+  if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function categoryItems(catName){
   var rows=[];
