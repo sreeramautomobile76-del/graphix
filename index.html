@@ -16,12 +16,18 @@
      clip where hidden alone still let the page pan sideways), plus every
      wide element below is clipped inside its own box. */
   html,body{overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none;max-width:100%}
-  body{position:relative;width:100%;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#fff;color:var(--black)}
+  body{position:relative;width:100%;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(circle at 92% 0,rgba(224,35,42,.055),transparent 30%),
+      linear-gradient(180deg,#fff 0,#fdfdfd 46%,#f7f7f8 100%);color:var(--black)}
   img{user-select:none;-webkit-user-drag:none;max-width:100%}
-  header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-  .head{max-width:1200px;margin:0 auto;padding:8px 18px;display:flex;align-items:center;justify-content:space-between}
-  .head img{height:44px;width:auto;max-width:56vw;cursor:pointer}
-  .head a{text-decoration:none;font-weight:800;font-size:14px;color:#128c4a;white-space:nowrap}
+  header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #eeeeef}
+  .head{max-width:1200px;margin:0 auto;padding:7px 18px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+  .head-menu{justify-self:start;width:42px;height:42px;border:0;background:none;cursor:pointer;
+    display:grid;place-content:center;gap:6px}
+  .head-menu span{display:block;width:23px;height:2px;border-radius:99px;background:#111}
+  .head img{height:46px;width:auto;max-width:52vw;cursor:pointer;mix-blend-mode:multiply}
+  .head a{justify-self:end;text-decoration:none;font-weight:900;font-size:13px;color:#128c4a;white-space:nowrap;
+    border:1px solid #cdeed9;background:#f3fff7;border-radius:99px;padding:8px 12px}
   main{width:100%;max-width:1200px;margin:0 auto;padding:0 18px}
   .view{display:none;animation:fade .45s ease}
   .view.on{display:block}
@@ -97,50 +103,86 @@
   .detail .price{font-size:24px;font-weight:900;margin:12px 0 20px}
   .wa-btn{display:inline-block;background:var(--green);color:#fff;text-decoration:none;font-weight:900;font-size:17px;padding:16px 34px;border-radius:99px;box-shadow:0 14px 30px rgba(37,211,102,.35)}
   .swipe-hint{color:var(--muted);font-size:13px;margin-top:6px}
-  /* Attractive home: hero, By Bike / By Category choice, category
-     cards and a WhatsApp button. Everything stays inside the page
-     width; only the existing inner rows scroll sideways. */
-  .hero{position:relative;overflow:hidden;overflow:clip;margin:22px auto 18px;max-width:1100px;
-    border:1px solid #f0e3e4;border-radius:30px;padding:34px 38px;
-    background:radial-gradient(circle at 88% 18%,rgba(224,35,42,.13),transparent 34%),
-      linear-gradient(135deg,#fff 0%,#fff7f7 58%,#f7f7f8 100%);
-    display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:center;gap:18px}
-  .hero:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--red)}
-  .hero-copy{position:relative;z-index:1;min-width:0}
-  .hero-kicker{color:var(--red);font-size:12px;font-weight:900;letter-spacing:3px;text-transform:uppercase}
-  .hero h1{font-size:clamp(38px,5.4vw,64px);line-height:.98;font-weight:950;letter-spacing:-1.5px;margin:10px 0 12px}
-  .hero h1 span{color:var(--red)}
-  .hero-copy p{color:#555;font-size:16px;line-height:1.55;max-width:430px}
-  .hero-points{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-  .hero-points span{background:#fff;border:1px solid #f0d9db;color:#333;border-radius:99px;
-    padding:7px 11px;font-size:12px;font-weight:800}
-  .hero-bike{min-width:0;text-align:center}
-  .hero-bike img{display:block;width:100%;max-height:330px;object-fit:contain;mix-blend-mode:multiply;
-    filter:drop-shadow(0 22px 22px rgba(0,0,0,.13))}
+  /* Home follows the approved design photo: sweeping pale curves with a
+     thin red arc, a black sports bike, photo-led choice cards, four
+     category cards, a trust strip and a full-width WhatsApp button.
+     The hero bleeds to the screen edge but is clipped inside itself,
+     so the page still cannot pan sideways. */
+  .hero{position:relative;isolation:isolate;overflow:hidden;overflow:clip;
+    width:100vw;margin-left:calc(50% - 50vw);min-height:590px;
+    padding:54px max(22px,calc((100vw - 1100px)/2 + 22px)) 34px;
+    background:
+      radial-gradient(ellipse 72% 58% at 112% 8%,rgba(224,35,42,.16) 0,rgba(224,35,42,.045) 34%,transparent 68%),
+      radial-gradient(ellipse 82% 72% at 108% -12%,#ececee 0,#f4f4f5 42%,transparent 72%),
+      linear-gradient(112deg,#fff 0%,#fff 48%,#f2f2f3 78%,#fff 100%)}
+  .hero:before,.hero:after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none}
+  .hero:before{width:980px;height:980px;right:-590px;top:-650px;
+    border:1px solid rgba(224,35,42,.38);box-shadow:0 0 0 44px rgba(224,35,42,.025),0 0 0 110px rgba(0,0,0,.018)}
+  .hero:after{width:760px;height:760px;left:-610px;bottom:-690px;
+    border:1px solid rgba(224,35,42,.22);background:rgba(224,35,42,.018)}
+  .hero-copy{position:relative;z-index:2;max-width:520px;padding-top:18px}
+  .hero-badge{display:inline-flex;align-items:center;background:var(--red);color:#fff;
+    border-radius:7px;padding:6px 11px;font-size:11px;font-weight:950;letter-spacing:1.5px;text-transform:uppercase;
+    box-shadow:0 10px 24px rgba(224,35,42,.22)}
+  .hero h1{font-size:clamp(54px,6.2vw,82px);line-height:.98;font-weight:950;letter-spacing:-3px;margin:18px 0 16px}
+  .hero h1 .light{display:block;font-weight:420;letter-spacing:-2.5px}
+  .hero h1 .light:after{content:"";display:block;width:150px;height:4px;margin-top:7px;border-radius:99px;
+    background:linear-gradient(90deg,var(--red),rgba(224,35,42,0));transform:rotate(-1.5deg);transform-origin:left}
+  .hero-copy p{color:#444;font-size:18px;line-height:1.45;max-width:330px}
+  .explore-btn{margin-top:24px;border:0;cursor:pointer;background:#090909;color:#fff;font:inherit;
+    font-size:15px;font-weight:850;border-radius:99px;padding:14px 22px;display:inline-flex;align-items:center;gap:18px;
+    box-shadow:0 16px 34px rgba(0,0,0,.18)}
+  .hero-dots{display:flex;align-items:center;gap:7px;margin-top:24px}
+  .hero-dots span{width:7px;height:7px;border-radius:99px;background:#d8d8da}
+  .hero-dots span:first-child{width:28px;background:var(--red)}
+  .hero-bike{position:absolute;z-index:1;right:max(-90px,calc((100vw - 1220px)/2 - 90px));bottom:8px;
+    width:min(900px,72vw);pointer-events:none}
+  .hero-bike img{display:block;width:100%;mix-blend-mode:multiply;
+    filter:drop-shadow(0 28px 24px rgba(0,0,0,.16))}
   .home-section{max-width:1100px;margin:0 auto;scroll-margin-top:82px}
-  .home-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:30px 2px 4px}
-  .home-head h2{font-size:clamp(24px,3vw,34px);font-weight:950;letter-spacing:-.5px}
-  .home-head p{color:var(--muted);font-size:13px;font-weight:700;text-align:right}
-  .home-cta{text-align:center;padding:8px 0 58px}
-  .home-cta p{color:var(--muted);font-size:14px;margin-bottom:14px}
-  .mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:1100px;margin:0 auto}
-  .mode-card{position:relative;overflow:hidden;overflow:clip;cursor:pointer;text-align:left;
-    padding:18px;border:1.5px solid var(--line);border-radius:26px;background:#fff;
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.82fr);align-items:center;gap:10px;
-    transition:transform .35s ease,box-shadow .35s ease,border-color .35s}
-  .mode-card:after{content:"→";position:absolute;right:16px;top:12px;color:var(--red);
-    font-size:22px;font-weight:900}
-  .mode-card:hover{transform:translateY(-4px);box-shadow:0 24px 50px rgba(0,0,0,.08)}
-  .mode-card.on{border-color:var(--red);box-shadow:0 18px 40px rgba(224,35,42,.12)}
-  .mode-card img{width:100%;height:118px;object-fit:contain;mix-blend-mode:multiply}
-  .mode-card h2{font-size:clamp(21px,3vw,30px);font-weight:950;letter-spacing:.5px;text-transform:uppercase}
-  .mode-card p{color:var(--muted);font-size:13px;line-height:1.45;margin-top:5px}
+  .home-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:34px 2px 4px}
+  .home-head h2{font-size:clamp(24px,3vw,34px);font-weight:950;letter-spacing:-.7px}
+  .home-head button{border:0;background:none;cursor:pointer;font:inherit;color:var(--red);
+    font-size:14px;font-weight:850;white-space:nowrap;padding:4px 0}
+  .mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:1100px;margin:8px auto 0}
+  .mode-card{position:relative;isolation:isolate;overflow:hidden;overflow:clip;cursor:pointer;
+    min-height:300px;border:1px solid #ededee;border-radius:22px;background:#f7f7f8;
+    box-shadow:0 22px 48px rgba(0,0,0,.09);transition:transform .35s ease,box-shadow .35s ease,border-color .35s}
+  .mode-card:hover{transform:translateY(-5px);box-shadow:0 30px 58px rgba(0,0,0,.13)}
+  .mode-card.on{border-color:rgba(224,35,42,.55);box-shadow:0 24px 52px rgba(224,35,42,.13)}
+  .mode-card>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center 42%}
+  .mode-card.bike-card-choice>img{object-position:center 34%}
+  .mode-card.category-card-choice>img{object-position:center 45%}
+  .mode-copy{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:72px 22px 20px;
+    display:flex;align-items:end;justify-content:space-between;gap:14px}
+  .bike-card-choice .mode-copy{color:#fff;background:linear-gradient(180deg,transparent,rgba(0,0,0,.72) 72%)}
+  .category-card-choice .mode-copy{color:#111;background:linear-gradient(180deg,transparent,rgba(255,255,255,.96) 68%)}
+  .mode-copy h2{font-size:clamp(24px,3vw,34px);font-weight:950;letter-spacing:-.5px}
+  .mode-copy p{font-size:14px;margin-top:4px;opacity:.82}
+  .mode-arrow{flex:0 0 auto;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
+    background:#090909;color:#fff;font-size:21px;font-weight:900;box-shadow:0 12px 26px rgba(0,0,0,.2)}
+  .category-card-choice .mode-arrow{background:var(--red)}
   .categories{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:16px 0 8px;max-width:1100px;margin:0 auto}
-  .cat-card{cursor:pointer;text-align:center;padding:18px 10px 16px;border:1px solid var(--line);border-radius:24px;transition:transform .35s ease,box-shadow .35s ease,border-color .35s}
-  .cat-card:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(0,0,0,.08);border-color:#ffd7d9}
-  .cat-card img{width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:16px}
-  .cat-card h2{font-size:clamp(18px,2.6vw,24px);font-weight:900;margin-top:10px}
+  .cat-card{cursor:pointer;text-align:left;padding:12px 14px 16px;border:1px solid #ededee;border-radius:18px;
+    background:linear-gradient(180deg,#fff,#fbfbfb);box-shadow:0 14px 34px rgba(0,0,0,.045);
+    transition:transform .35s ease,box-shadow .35s ease,border-color .35s}
+  .cat-card:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(0,0,0,.09);border-color:#ffd7d9}
+  .cat-card img{width:100%;aspect-ratio:1/.82;object-fit:contain;mix-blend-mode:multiply}
+  .cat-card h2{font-size:clamp(17px,2.2vw,22px);font-weight:900;margin-top:8px;letter-spacing:-.3px}
   .cat-card p{color:var(--muted);font-size:13px;margin-top:3px}
+  .trust-row{max-width:1100px;margin:22px auto 0;display:grid;grid-template-columns:repeat(3,1fr);
+    border-top:1px solid #ededee;border-bottom:1px solid #ededee;padding:18px 4px}
+  .trust-item{display:flex;align-items:center;justify-content:center;gap:12px;min-width:0;padding:0 12px}
+  .trust-item+.trust-item{border-left:1px solid #ededee}
+  .trust-item svg{flex:0 0 auto;width:34px;height:34px;stroke:#222;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .trust-item b{display:block;font-size:15px;letter-spacing:-.2px;white-space:nowrap}
+  .trust-item span{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;white-space:nowrap}
+  .home-cta{max-width:1100px;margin:0 auto;padding:22px 0 10px}
+  .home-cta .wa-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:14px;
+    padding:19px 24px;font-size:19px;background:linear-gradient(180deg,#2bd66f,#20bd5a)}
+  .home-cta .wa-btn svg{width:27px;height:27px;fill:#fff}
+  .home-cta .wa-btn .cta-arrow{margin-left:auto;font-size:25px;line-height:1}
+  .home-cta .wa-btn .cta-spacer{width:27px}
   /* Category page: one row per company group, items scroll left-right
      inside the row only; the page itself still cannot pan sideways. */
   .cat-rows{padding:6px 0 60px;max-width:100%}
@@ -158,24 +200,47 @@
   footer{border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:13px;line-height:1.8;padding:26px 18px 40px;max-width:100%;overflow-wrap:anywhere}
   footer a{color:var(--black);font-weight:700;text-decoration:none;overflow-wrap:anywhere}
   @media(max-width:760px){
-    .head img{height:36px}
-    .hero{margin-top:14px;padding:24px 18px 12px;border-radius:26px;
-      grid-template-columns:1fr;gap:2px;text-align:center}
-    .hero-copy p{margin:0 auto;font-size:14px}
-    .hero-points{justify-content:center;margin-top:14px}
-    .hero-bike img{max-height:205px}
-    .mode-switch{gap:10px}
-    .mode-card{grid-template-columns:1fr;padding:15px 12px 10px;text-align:center;border-radius:22px}
-    .mode-card:after{right:11px;top:8px;font-size:18px}
-    .mode-card img{height:82px;order:-1}
-    .mode-card h2{font-size:19px}
-    .mode-card p{font-size:12px}
-    .home-head{align-items:start;margin-top:26px}
-    .home-head p{display:none}
+    main{padding:0 14px}
+    .head{padding:6px 14px}
+    .head img{height:38px;max-width:48vw}
+    .head a{font-size:11px;padding:7px 9px}
+    .head-menu{width:36px;height:38px}
+    .hero{min-height:0;margin-top:0;padding:28px 20px 0}
+    .hero:before{width:720px;height:720px;right:-470px;top:-500px}
+    .hero:after{width:560px;height:560px;left:-470px;bottom:-500px}
+    .hero-copy{padding-top:0}
+    .hero-badge{font-size:10px;padding:5px 9px}
+    .hero h1{font-size:clamp(43px,12.5vw,56px);letter-spacing:-2.2px;margin:14px 0 12px}
+    .hero h1 .light{letter-spacing:-1.8px}
+    .hero h1 .light:after{width:112px}
+    .hero-copy p{font-size:15.5px;max-width:250px}
+    .explore-btn{margin-top:18px;padding:12px 18px;font-size:14px}
+    .hero-dots{margin-top:18px}
+    .hero-bike{position:relative;right:auto;bottom:auto;width:118%;max-width:none;
+      margin:2px -18% 0 0;transform:translateX(7%)}
+    .mode-switch{gap:12px;margin-top:16px}
+    .mode-card{min-height:205px;border-radius:18px}
+    .mode-copy{padding:58px 14px 14px;gap:8px}
+    .mode-copy h2{font-size:20px;letter-spacing:-.4px}
+    .mode-copy p{font-size:11.5px;line-height:1.35}
+    .mode-arrow{width:36px;height:36px;font-size:17px}
+    .home-head{align-items:end;margin-top:28px}
+    .home-head h2{font-size:23px}
+    .home-head button{font-size:12.5px}
     .groups{grid-template-columns:repeat(2,1fr);gap:10px}
     .group-card{padding:30px 6px;border-radius:20px}
-    .categories{grid-template-columns:repeat(2,1fr);gap:10px}
-    .cat-card{padding:13px 8px 12px;border-radius:20px}
+    .categories{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-top:13px}
+    .cat-card{padding:8px 8px 11px;border-radius:14px;min-width:0}
+    .cat-card img{aspect-ratio:1/.92}
+    .cat-card h2{font-size:12.5px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .cat-card p{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .trust-row{margin-top:18px;padding:15px 0}
+    .trust-item{gap:7px;padding:0 6px;justify-content:flex-start}
+    .trust-item svg{width:25px;height:25px}
+    .trust-item b{font-size:11.5px}
+    .trust-item span{font-size:10px}
+    .home-cta{padding-top:18px}
+    .home-cta .wa-btn{padding:17px 18px;font-size:17px}
     .cat-item{flex-basis:158px}
     .bikes{display:grid;grid-template-columns:1fr;gap:0;width:auto;margin-left:0;
       overflow:visible;padding:10px 0 30px;cursor:default}
@@ -195,51 +260,91 @@
     .part{width:min(190px,96%);margin-bottom:20px}
     .part h3{font-size:15px}
   }
+  @media(min-width:761px) and (max-width:1050px){
+    .hero{min-height:540px;padding-top:44px}
+    .hero-copy{max-width:430px}
+    .hero h1{font-size:58px}
+    .hero-bike{width:68vw;right:-120px}
+  }
+  @media(max-width:380px){
+    .head a{font-size:10px;padding:6px 7px}
+    .mode-card{min-height:188px}
+    .mode-copy{padding:52px 10px 12px;gap:6px}
+    .mode-copy h2{font-size:17px}
+    .mode-copy p{font-size:10.5px}
+    .mode-arrow{width:30px;height:30px;font-size:15px}
+    .trust-item{gap:5px;padding:0 4px}
+    .trust-item svg{width:20px;height:20px}
+    .trust-item b{font-size:10px}
+    .trust-item span{font-size:9px}
+  }
 </style>
 </head>
 <body>
 <header><div class="head">
+  <button class="head-menu" type="button" aria-label="Browse catalogue" onclick="show('home');setMode('bike')"><span></span><span></span></button>
   <img src="logo.jpg" alt="GRAPHIX Since 2020" onclick="show('home')">
-  <a href="https://wa.me/919626261852" target="_blank" rel="noopener">WhatsApp Order</a>
+  <a href="https://wa.me/919626261852" target="_blank" rel="noopener">WhatsApp</a>
 </div></header>
 <main>
   <section id="home" class="view on">
     <div class="hero">
       <div class="hero-copy">
-        <p class="hero-kicker">Graphix · Since 2020</p>
-        <h1>Fiber Parts <span>Catalogue</span></h1>
-        <p>Find the right part by bike or category, then order easily on WhatsApp.</p>
-        <div class="hero-points">
-          <span>Part Number</span><span>MRP</span><span>WhatsApp Order</span>
-        </div>
+        <span class="hero-badge">Premium Quality</span>
+        <h1>Fiber Parts <span class="light">Catalogue</span></h1>
+        <p>Premium fiber parts for every bike.</p>
+        <button class="explore-btn" type="button" onclick="setMode('bike')">Explore Now <span aria-hidden="true">→</span></button>
+        <div class="hero-dots" aria-hidden="true"><span></span><span></span><span></span></div>
       </div>
-      <div class="hero-bike"><img src="bikes/pulsar.jpg" alt="Motorcycle"></div>
+      <div class="hero-bike"><img src="home-assets/hero-sports-bike.webp" alt="Black sports motorcycle"></div>
     </div>
     <div class="mode-switch">
-      <div class="mode-card on" id="modeBike" onclick="setMode('bike')">
-        <div><h2>By Bike</h2><p>Company · Bike · Colour</p></div>
-        <img src="bikes/splendor.jpg" alt="Bike">
+      <div class="mode-card bike-card-choice on" id="modeBike" onclick="setMode('bike')">
+        <img src="home-assets/by-bike.webp" alt="Sports bike front fairing">
+        <div class="mode-copy">
+          <div><h2>By Bike</h2><p>Find parts for your model</p></div>
+          <span class="mode-arrow" aria-hidden="true">→</span>
+        </div>
       </div>
-      <div class="mode-card" id="modeCategory" onclick="setMode('category')">
-        <div><h2>By Category</h2><p>Visor · Mudguard · Panel</p></div>
-        <img src="sample-parts/visor.jpg" alt="Visor">
+      <div class="mode-card category-card-choice" id="modeCategory" onclick="setMode('category')">
+        <img src="home-assets/by-category.webp" alt="Carbon fiber motorcycle panels">
+        <div class="mode-copy">
+          <div><h2>By Category</h2><p>Browse all parts</p></div>
+          <span class="mode-arrow" aria-hidden="true">→</span>
+        </div>
       </div>
     </div>
     <div class="home-section" id="homeCategories">
       <div class="home-head">
-        <h2>Shop by Category</h2><p>Tap a part type</p>
+        <h2>Shop by Category</h2><button type="button" onclick="setMode('category')">View All&nbsp; ›</button>
       </div>
       <div class="categories" id="categoryList"></div>
     </div>
-    <div class="home-section" id="homeCompanies">
-      <div class="home-head">
-        <h2>Choose Your Company</h2><p id="homeHint">Then choose your bike</p>
+    <div class="trust-row" aria-label="Why Graphix">
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8-7 10-4.1-2-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+        <div><b>Premium Quality</b><span>Fiber Parts</span></div>
       </div>
-      <div class="groups" id="groupList"></div>
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11v9H4zM15 10h3l2 3v3h-5"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>
+        <div><b>Easy Order</b><span>On WhatsApp</span></div>
+      </div>
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>
+        <div><b>Perfect Fit</b><span>Model Wise</span></div>
+      </div>
     </div>
     <div class="home-cta">
-      <p>Need help finding a part?</p>
-      <a class="wa-btn" href="https://wa.me/919626261852?text=Hello%20GRAPHIX%2C%20I%20need%20help%20finding%20a%20fiber%20part." target="_blank" rel="noopener">Order on WhatsApp</a>
+      <a class="wa-btn" href="https://wa.me/919626261852?text=Hello%20GRAPHIX%2C%20I%20need%20help%20finding%20a%20fiber%20part." target="_blank" rel="noopener">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9.4 3 4 8.3 4 14.9c0 2.3.7 4.6 1.9 6.5L4 29l7.8-2c1.3.7 2.7 1 4.2 1 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm5.8 16.9c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.2-3.9-.8-3.3-1.3-5.4-4.7-5.6-4.9-.1-.2-1.3-1.8-1.3-3.4s.8-2.4 1.1-2.7c.3-.3.6-.4.9-.4h.6c.2 0 .5-.1.7.5l1 2.4c.1.2.1.4 0 .6l-.4.7-.4.5c-.1.2-.3.4-.1.7.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.3 1.1c.3.2.5.3.6.4 0 .1 0 .7-.3 1.4z"/></svg>
+        <span>Order on WhatsApp</span><span class="cta-arrow" aria-hidden="true">›</span>
+      </a>
+    </div>
+    <div class="home-section" id="homeCompanies">
+      <div class="home-head">
+        <h2>Choose Your Company</h2><button type="button" onclick="setMode('bike')">Then choose your bike</button>
+      </div>
+      <div class="groups" id="groupList"></div>
     </div>
   </section>
   <section id="categoryView" class="view">
@@ -299,10 +404,10 @@ function sampleParts(bike){return [
  {number:'GX-1006',name:'Side Panel',category:'Side Panel',bike:bike,mrp:'450',sample:true,photos:['sample-parts/side-panel.jpg']},
  {number:'GX-1007',name:'Tail Panel',category:'Tail Panel',bike:bike,mrp:'550',sample:true,photos:['sample-parts/tail-panel.jpg']}];}
 var DEFAULT_CATEGORIES=[
- {name:'Visor',img:'sample-parts/visor.jpg'},
- {name:'Mudguard',img:'sample-parts/mudguard-1.jpg'},
- {name:'Side Panel',img:'sample-parts/side-panel.jpg'},
- {name:'Tail Panel',img:'sample-parts/tail-panel.jpg'}];
+ {name:'Visor',img:'home-assets/category-visor.webp'},
+ {name:'Mudguard',img:'home-assets/category-mudguard.webp'},
+ {name:'Side Panel',img:'home-assets/category-side-panel.webp'},
+ {name:'Tail Panel',img:'home-assets/category-tail-panel.webp'}];
 var SAMPLE={categories:DEFAULT_CATEGORIES,groups:[
  {name:'Hero',bikes:[
    {name:'Splendor',img:'bikes/splendor.jpg',sample:true,
@@ -382,6 +487,12 @@ function drawCategories(){
     var rows=categoryItems(cat.name);
     var count=rows.reduce(function(n,r){return n+r.items.length},0);
     var img=cat.img||(count?partPhotos(rows[0].items[0].part)[0]:'');
+    /* Older saved default categories still point at the first sample
+       photos; show the design-photo style carbon images for those four,
+       while respecting any photo the admin uploaded themselves. */
+    var designImg=DEFAULT_CATEGORIES.filter(function(d){
+      return d.name.toLowerCase()===String(cat.name).toLowerCase()})[0];
+    if(designImg&&(!img||img.indexOf('sample-parts/')===0))img=designImg.img;
     var c=document.createElement('div');c.className='cat-card';
     c.innerHTML=(img?'<img alt="">':'')+'<h2></h2><p></p>';
     if(img)c.querySelector('img').src=img;
