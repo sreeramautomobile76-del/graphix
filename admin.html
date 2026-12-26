@@ -57,8 +57,8 @@
 
 <div class="wrap">
   <h1>Admin</h1>
-  <p class="sub">Add in this order: <b>1. Company group → 2. Bike → 3. Colour → 4. Part</b>.
-  Everything you save here appears in the catalogue for everyone.</p>
+  <p class="sub">Add in this order: <b>1. Company group → 2. Bike → 3. Colour → 4. Category → 5. Part</b>.
+  Everything you save here appears in the catalogue for everyone — by bike and by category, from the same part.</p>
 
   <div class="note">
     <b>One-time setup:</b> paste your Graphix access key below and tap Save Key.
@@ -110,7 +110,21 @@
   </div>
 
   <div class="card">
-    <h2>4. Add Part</h2>
+    <h2>4. Add Category</h2>
+    <label for="categoryName">Category name *</label>
+    <input id="categoryName" type="text" list="categoryList" placeholder="e.g. Visor / Mudguard / Side Panel / Tail Panel">
+    <datalist id="categoryList">
+      <option value="Visor"><option value="Mudguard">
+      <option value="Side Panel"><option value="Tail Panel">
+    </datalist>
+    <label for="categoryPhoto">Category photo</label>
+    <input id="categoryPhoto" type="file" accept="image/*">
+    <div class="hint">Shown on the category card in the catalogue. Adding a category that is already there updates its photo. Rename or remove categories below in Catalogue Structure.</div>
+    <button class="btn" id="addCategoryBtn" type="button">Save Category</button>
+  </div>
+
+  <div class="card">
+    <h2>5. Add Part</h2>
     <label for="partGroup">Company group *</label>
     <select id="partGroup"></select>
     <label for="partBike">Bike *</label>
@@ -119,6 +133,9 @@
     <input id="partNumber" type="text" placeholder="e.g. GX-1001">
     <label for="partName">Part name *</label>
     <input id="partName" type="text" placeholder="e.g. Front Mudguard">
+    <label for="partCategory">Category *</label>
+    <select id="partCategory"></select>
+    <div class="hint">The same part will show by bike and in this category. Add a new category in step 4.</div>
     <label for="partBikeName">Bike name *</label>
     <input id="partBikeName" type="text" placeholder="e.g. Hero Splendor">
     <div class="hint">Filled automatically from the bike you choose above. You can edit it.</div>
@@ -140,7 +157,12 @@
 <script>
   var OWNER = 'sreeramautomobile76-del', REPO = 'graphix', BRANCH = 'main';
   var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/';
-  var DATA = { groups: [] };
+  var DEFAULT_CATEGORIES = [
+    { name:'Visor', img:'sample-parts/visor.jpg' },
+    { name:'Mudguard', img:'sample-parts/mudguard-1.jpg' },
+    { name:'Side Panel', img:'sample-parts/side-panel.jpg' },
+    { name:'Tail Panel', img:'sample-parts/tail-panel.jpg' } ];
+  var DATA = { groups: [], categories: DEFAULT_CATEGORIES.slice() };
 
   function token(){ return localStorage.getItem('graphix_key') || ''; }
   function status(msg){ document.getElementById('status').textContent = msg; }
@@ -150,19 +172,31 @@
   function esc(s){ var d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
 
   /* Old format was a plain list of parts; convert it so nothing is lost. */
+  function withCategories(data){
+    if (!Array.isArray(data.categories) || !data.categories.length)
+      data.categories = DEFAULT_CATEGORIES.slice();
+    (data.groups || []).forEach(function(g){ (g.bikes || []).forEach(function(b){
+      (b.parts || []).forEach(function(p){
+        if (p.category && !data.categories.some(function(c){
+          return c.name.toLowerCase() === String(p.category).toLowerCase(); }))
+          data.categories.push({ name:p.category,
+            img:(p.photos && p.photos[0]) || p.photo || '' });
+      }); }); });
+    return data;
+  }
   function normalize(data){
-    if (data && Array.isArray(data.groups)) return data;
+    if (data && Array.isArray(data.groups)) return withCategories(data);
     if (Array.isArray(data) && data.length){
       var bikes = {};
       data.forEach(function(p){
         var model = p.model || 'General';
         if (!bikes[model]) bikes[model] = { name:model, img:'', colours:[], parts:[] };
-        bikes[model].parts.push({ number:p.number||'', name:p.name||'', bike:model,
+        bikes[model].parts.push({ number:p.number||'', name:p.name||'', category:p.category||'', bike:model,
           mrp:p.mrp||p.price||'', photos:(p.photos&&p.photos.length)?p.photos:(p.photo?[p.photo]:[]) });
       });
-      return { groups:[{ name:'All Bikes', bikes:Object.keys(bikes).map(function(k){return bikes[k];}) }] };
+      return withCategories({ groups:[{ name:'All Bikes', bikes:Object.keys(bikes).map(function(k){return bikes[k];}) }] });
     }
-    return { groups: [] };
+    return { groups: [], categories: DEFAULT_CATEGORIES.slice() };
   }
 
   function refreshKeyState(){
@@ -194,7 +228,7 @@
     return gh('parts.json?ref=' + BRANCH).then(function(j){
       return { data: normalize(JSON.parse(b64decode(j.content))), sha: j.sha };
     }).catch(function(e){
-      if (/not found/i.test(e.message)) return { data: {groups:[]}, sha: null };
+      if (/not found/i.test(e.message)) return { data: {groups:[], categories:DEFAULT_CATEGORIES.slice()}, sha: null };
       throw e;
     });
   }
@@ -245,6 +279,10 @@
   function findGroup(data, name){
     return data.groups.filter(function(g){ return g.name.toLowerCase() === name.toLowerCase(); })[0];
   }
+  function findCategory(data, name){
+    return (data.categories || []).filter(function(c){
+      return c.name.toLowerCase() === String(name).toLowerCase(); })[0];
+  }
   function findBike(group, name){
     return (group.bikes||[]).filter(function(b){ return b.name.toLowerCase() === name.toLowerCase(); })[0];
   }
@@ -269,19 +307,81 @@
     var b = document.getElementById('partBike').value;
     if (g && b) document.getElementById('partBikeName').value = g + ' ' + b;
   }
+  function fillCategories(){
+    var sel = document.getElementById('partCategory'), keep = sel.value;
+    sel.innerHTML = '';
+    (DATA.categories || []).forEach(function(c){
+      var o = document.createElement('option'); o.value = c.name; o.textContent = c.name;
+      sel.appendChild(o);
+    });
+    if (keep) sel.value = keep;
+  }
   function drawAll(){
     ['bikeGroup','colourGroup','partGroup'].forEach(function(id){ fillGroups(document.getElementById(id)); });
+    fillCategories();
     fillBikes(document.getElementById('colourGroup'), document.getElementById('colourBike'));
     fillBikes(document.getElementById('partGroup'), document.getElementById('partBike'));
     syncPartBikeName();
     var tree = document.getElementById('tree');
     document.getElementById('empty').style.display = DATA.groups.length ? 'none' : 'block';
-    tree.style.display = DATA.groups.length ? 'block' : 'none';
+    tree.style.display = (DATA.groups.length || (DATA.categories||[]).length) ? 'block' : 'none';
     tree.innerHTML = '';
+    if ((DATA.categories || []).length){
+      var ch = document.createElement('div'); ch.className = 'g';
+      ch.textContent = 'Categories'; tree.appendChild(ch);
+      DATA.categories.forEach(function(cat){
+        var cd = document.createElement('div'); cd.className = 'b';
+        cd.innerHTML = esc(cat.name) +
+          '<button type="button" data-act="rename">Rename</button>' +
+          '<button type="button" data-act="remove">Remove category</button>';
+        cd.querySelector('[data-act="rename"]').addEventListener('click', function(){
+          var name = prompt('New name for category "' + cat.name + '":', cat.name);
+          if (!name || !name.trim() || name.trim() === cat.name) return;
+          name = name.trim();
+          update('Rename category: ' + cat.name + ' to ' + name, function(data){
+            withCategories(data);
+            if (findCategory(data, name)) { alert('"' + name + '" category is already there.'); return; }
+            var c = findCategory(data, cat.name); if (c) c.name = name;
+            data.groups.forEach(function(g){ (g.bikes||[]).forEach(function(b){
+              (b.parts||[]).forEach(function(p){
+                if (p.category && p.category.toLowerCase() === cat.name.toLowerCase()) p.category = name;
+              }); }); });
+          }).catch(function(){});
+        });
+        cd.querySelector('[data-act="remove"]').addEventListener('click', function(){
+          if (!confirm('Remove category "' + cat.name + '"? Parts stay in the catalogue by bike.')) return;
+          update('Remove category: ' + cat.name, function(data){
+            withCategories(data);
+            data.categories = data.categories.filter(function(x){ return x.name !== cat.name; });
+            data.groups.forEach(function(g){ (g.bikes||[]).forEach(function(b){
+              (b.parts||[]).forEach(function(p){
+                if (p.category && p.category.toLowerCase() === cat.name.toLowerCase()) p.category = '';
+              }); }); });
+          }).catch(function(){});
+        });
+        tree.appendChild(cd);
+      });
+    }
     DATA.groups.forEach(function(g){
       var gd = document.createElement('div'); gd.className = 'g';
-      gd.innerHTML = esc(g.name) + '<button type="button">Remove group</button>';
-      gd.querySelector('button').addEventListener('click', function(){
+      gd.innerHTML = esc(g.name) +
+        '<button type="button" data-act="rename">Rename group</button>' +
+        '<button type="button" data-act="remove">Remove group</button>';
+      gd.querySelector('[data-act="rename"]').addEventListener('click', function(){
+        var name = prompt('New name for group "' + g.name + '":', g.name);
+        if (!name || !name.trim() || name.trim() === g.name) return;
+        name = name.trim();
+        update('Rename group: ' + g.name + ' to ' + name, function(data){
+          if (findGroup(data, name)) { alert('"' + name + '" group is already there.'); return; }
+          var gg = findGroup(data, g.name); if (!gg) return;
+          gg.name = name;
+          (gg.bikes || []).forEach(function(b){ (b.parts || []).forEach(function(p){
+            if (p.bike && p.bike.indexOf(g.name + ' ') === 0)
+              p.bike = name + p.bike.slice(g.name.length);
+          }); });
+        }).catch(function(){});
+      });
+      gd.querySelector('[data-act="remove"]').addEventListener('click', function(){
         if (!confirm('Remove group "' + g.name + '" with all its bikes and parts?')) return;
         update('Remove group: ' + g.name, function(data){
           data.groups = data.groups.filter(function(x){ return x.name !== g.name; });
@@ -315,6 +415,7 @@
         (b.parts || []).forEach(function(p, pi){
           var pd = document.createElement('div'); pd.className = 'p';
           pd.innerHTML = esc(p.number ? p.number + ' — ' : '') + esc(p.name) +
+            (p.category ? ' · ' + esc(p.category) : '') +
             (p.mrp ? ' · MRP ₹' + esc(p.mrp) : '') + '<button type="button">Remove</button>';
           pd.querySelector('button').addEventListener('click', function(){
             if (!confirm('Remove part "' + p.name + '"?')) return;
@@ -394,17 +495,40 @@
       }).catch(function(e){ status('Could not save: ' + e.message); });
   });
 
+  document.getElementById('addCategoryBtn').addEventListener('click', function(){
+    var name = document.getElementById('categoryName').value.trim();
+    var file = document.getElementById('categoryPhoto').files[0];
+    if (!name) { alert('Please enter the category name first.'); return; }
+    if (!token()) { alert('Save your Graphix access key first (top of this page).'); return; }
+    status('Saving… keep this page open.');
+    (file ? uploadPhoto(file, 'category ' + name) : Promise.resolve(''))
+      .then(function(path){
+        return update('Add category: ' + name, function(data){
+          withCategories(data);
+          var c = findCategory(data, name);
+          if (!c) data.categories.push({ name: name, img: path });
+          else if (path) c.img = path;
+        });
+      }).then(function(){
+        document.getElementById('categoryName').value = '';
+        document.getElementById('categoryPhoto').value = '';
+        document.getElementById('partCategory').value = name;
+      }).catch(function(e){ status('Could not save: ' + e.message); });
+  });
+
   document.getElementById('addPartBtn').addEventListener('click', function(){
     var group = document.getElementById('partGroup').value;
     var bike = document.getElementById('partBike').value;
     var number = document.getElementById('partNumber').value.trim();
     var name = document.getElementById('partName').value.trim();
+    var category = document.getElementById('partCategory').value;
     var bikeName = document.getElementById('partBikeName').value.trim();
     var mrp = document.getElementById('partMrp').value.trim();
     var files = Array.prototype.slice.call(document.getElementById('partPhotos').files || []);
     if (!group || !bike) { alert('Add the group and bike first (steps 1 and 2).'); return; }
     if (!number) { alert('Please enter the part number.'); return; }
     if (!name) { alert('Please enter the part name.'); return; }
+    if (!category) { alert('Please choose a category (add one in step 4).'); return; }
     if (!bikeName) { alert('Please enter the bike name.'); return; }
     if (!mrp) { alert('Please enter the MRP.'); return; }
     if (!files.length) { alert('Please choose at least one part photo.'); return; }
@@ -421,7 +545,7 @@
         var g = findGroup(data, group); if (!g) return;
         var b = findBike(g, bike); if (!b) return;
         b.parts = b.parts || [];
-        b.parts.push({ number: number, name: name, bike: bikeName, mrp: mrp, photos: photos });
+        b.parts.push({ number: number, name: name, category: category, bike: bikeName, mrp: mrp, photos: photos });
       });
     }).then(function(){
       ['partNumber','partName','partMrp'].forEach(function(id){ document.getElementById(id).value = ''; });

@@ -97,11 +97,41 @@
   .detail .price{font-size:24px;font-weight:900;margin:12px 0 20px}
   .wa-btn{display:inline-block;background:var(--green);color:#fff;text-decoration:none;font-weight:900;font-size:17px;padding:16px 34px;border-radius:99px;box-shadow:0 14px 30px rgba(37,211,102,.35)}
   .swipe-hint{color:var(--muted);font-size:13px;margin-top:6px}
+  /* By Bike / By Category choice on the first screen. */
+  .mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:900px;margin:26px auto 4px}
+  .mode-card{cursor:pointer;text-align:center;padding:26px 10px;border:1.5px solid var(--line);border-radius:24px;background:#fff;transition:transform .35s ease,box-shadow .35s ease,border-color .35s}
+  .mode-card:hover{transform:translateY(-4px);box-shadow:0 24px 50px rgba(0,0,0,.08)}
+  .mode-card.on{border-color:var(--red);box-shadow:0 18px 40px rgba(224,35,42,.12)}
+  .mode-card h2{font-size:clamp(20px,3vw,28px);font-weight:900;letter-spacing:1px;text-transform:uppercase}
+  .mode-card p{color:var(--muted);font-size:13px;margin-top:5px}
+  .categories{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:22px 0 60px;max-width:1000px;margin:0 auto}
+  .cat-card{cursor:pointer;text-align:center;padding:18px 10px 16px;border:1px solid var(--line);border-radius:24px;transition:transform .35s ease,box-shadow .35s ease,border-color .35s}
+  .cat-card:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(0,0,0,.08);border-color:#ffd7d9}
+  .cat-card img{width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:16px}
+  .cat-card h2{font-size:clamp(18px,2.6vw,24px);font-weight:900;margin-top:10px}
+  .cat-card p{color:var(--muted);font-size:13px;margin-top:3px}
+  /* Category page: one row per company group, items scroll left-right
+     inside the row only; the page itself still cannot pan sideways. */
+  .cat-rows{padding:6px 0 60px;max-width:100%}
+  .cat-row-head{font-size:22px;font-weight:900;letter-spacing:1px;text-transform:uppercase;margin:26px 0 4px}
+  .cat-row{display:flex;gap:18px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+    max-width:100%;padding:12px 2px 18px;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+  .cat-row::-webkit-scrollbar{display:none}
+  .cat-row.dragging{cursor:grabbing}
+  .cat-row.dragging .cat-item{pointer-events:none}
+  .cat-item{flex:0 0 220px;cursor:pointer;text-align:center;padding:14px 12px 12px;border:1px solid var(--line);border-radius:20px;transition:transform .35s ease,box-shadow .35s ease}
+  .cat-item:hover{transform:translateY(-5px);box-shadow:0 24px 50px rgba(0,0,0,.08)}
+  .cat-item img{width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:14px}
+  .cat-item h3{font-size:16px;font-weight:900;margin-top:8px}
+  .cat-item p{color:var(--muted);font-size:13px;font-weight:700;margin-top:2px}
   footer{border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:13px;line-height:1.8;padding:26px 18px 40px;max-width:100%;overflow-wrap:anywhere}
   footer a{color:var(--black);font-weight:700;text-decoration:none;overflow-wrap:anywhere}
   @media(max-width:760px){
     .head img{height:36px}
     .groups{grid-template-columns:repeat(2,1fr)}
+    .categories{grid-template-columns:repeat(2,1fr)}
+    .mode-card{padding:20px 6px}
+    .cat-item{flex-basis:158px}
     .bikes{display:grid;grid-template-columns:1fr;gap:0;width:auto;margin-left:0;
       overflow:visible;padding:10px 0 30px;cursor:default}
     .bike-card{flex:none;padding:18px 8px 8px}
@@ -129,8 +159,23 @@
 </div></header>
 <main>
   <section id="home" class="view on">
-    <p class="hint">Choose your company</p>
+    <div class="mode-switch">
+      <div class="mode-card on" id="modeBike" onclick="setMode('bike')">
+        <h2>By Bike</h2><p>Company · Bike · Colour</p>
+      </div>
+      <div class="mode-card" id="modeCategory" onclick="setMode('category')">
+        <h2>By Category</h2><p>Visor · Mudguard · Panel</p>
+      </div>
+    </div>
+    <p class="hint" id="homeHint">Choose your company</p>
     <div class="groups" id="groupList"></div>
+    <div class="categories" id="categoryList" style="display:none"></div>
+  </section>
+  <section id="categoryView" class="view">
+    <button class="back" onclick="show('home')">← Categories</button>
+    <p class="hint" id="categoryHint">Category</p>
+    <div class="cat-rows" id="categoryRows"></div>
+    <div class="empty" id="categoryEmpty" style="display:none">Parts coming soon in this category.<br>Ask on WhatsApp.</div>
   </section>
   <section id="bikesView" class="view">
     <button class="back" onclick="show('home')">← All Companies</button>
@@ -155,7 +200,7 @@
     <div class="empty" id="partsEmpty" style="display:none">Parts coming soon for this bike.<br>Ask on WhatsApp.</div>
   </section>
   <section id="partView" class="view">
-    <button class="back" onclick="show('partsView')">← Parts</button>
+    <button class="back" id="partBack" onclick="show(partBackTo)">← Back</button>
     <div class="detail">
       <div class="viewer" id="viewer"><img id="detailImg" alt=""></div>
       <div class="dots" id="dots"></div>
@@ -175,14 +220,19 @@
 <script>
 var WA='919626261852';
 function sampleParts(bike){return [
- {number:'GX-1001',name:'Front Mudguard',bike:bike,mrp:'350',sample:true,photos:['sample-parts/mudguard-1.jpg','sample-parts/mudguard-2.jpg','sample-parts/mudguard-3.jpg']},
- {number:'GX-1002',name:'Side Panel',bike:bike,mrp:'450',sample:true,photos:['sample-parts/side-panel.jpg']},
- {number:'GX-1003',name:'Tail Panel',bike:bike,mrp:'550',sample:true,photos:['sample-parts/tail-panel.jpg']},
- {number:'GX-1004',name:'Visor',bike:bike,mrp:'650',sample:true,photos:['sample-parts/visor.jpg']},
- {number:'GX-1005',name:'Front Mudguard',bike:bike,mrp:'350',sample:true,photos:['sample-parts/mudguard-2.jpg','sample-parts/mudguard-3.jpg','sample-parts/mudguard-1.jpg']},
- {number:'GX-1006',name:'Side Panel',bike:bike,mrp:'450',sample:true,photos:['sample-parts/side-panel.jpg']},
- {number:'GX-1007',name:'Tail Panel',bike:bike,mrp:'550',sample:true,photos:['sample-parts/tail-panel.jpg']}];}
-var SAMPLE={groups:[
+ {number:'GX-1001',name:'Front Mudguard',category:'Mudguard',bike:bike,mrp:'350',sample:true,photos:['sample-parts/mudguard-1.jpg','sample-parts/mudguard-2.jpg','sample-parts/mudguard-3.jpg']},
+ {number:'GX-1002',name:'Side Panel',category:'Side Panel',bike:bike,mrp:'450',sample:true,photos:['sample-parts/side-panel.jpg']},
+ {number:'GX-1003',name:'Tail Panel',category:'Tail Panel',bike:bike,mrp:'550',sample:true,photos:['sample-parts/tail-panel.jpg']},
+ {number:'GX-1004',name:'Visor',category:'Visor',bike:bike,mrp:'650',sample:true,photos:['sample-parts/visor.jpg']},
+ {number:'GX-1005',name:'Front Mudguard',category:'Mudguard',bike:bike,mrp:'350',sample:true,photos:['sample-parts/mudguard-2.jpg','sample-parts/mudguard-3.jpg','sample-parts/mudguard-1.jpg']},
+ {number:'GX-1006',name:'Side Panel',category:'Side Panel',bike:bike,mrp:'450',sample:true,photos:['sample-parts/side-panel.jpg']},
+ {number:'GX-1007',name:'Tail Panel',category:'Tail Panel',bike:bike,mrp:'550',sample:true,photos:['sample-parts/tail-panel.jpg']}];}
+var DEFAULT_CATEGORIES=[
+ {name:'Visor',img:'sample-parts/visor.jpg'},
+ {name:'Mudguard',img:'sample-parts/mudguard-1.jpg'},
+ {name:'Side Panel',img:'sample-parts/side-panel.jpg'},
+ {name:'Tail Panel',img:'sample-parts/tail-panel.jpg'}];
+var SAMPLE={categories:DEFAULT_CATEGORIES,groups:[
  {name:'Hero',bikes:[
    {name:'Splendor',img:'bikes/splendor.jpg',sample:true,
     colours:[
@@ -203,24 +253,104 @@ var SAMPLE={groups:[
  {name:'Suzuki',bikes:[]},
  {name:'Mahindra',bikes:[]}
 ]};
-var DATA=SAMPLE,curGroup=null,curBike=null,curColour=null,curPart=null,photoIdx=0,partsBackTo='bikesView';
+var DATA=SAMPLE,curGroup=null,curBike=null,curColour=null,curPart=null,photoIdx=0,partsBackTo='bikesView',partBackTo='partsView',homeMode='bike';
 function show(id){document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.id===id)});window.scrollTo({top:0})}
 function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML}
 function partPhotos(p){return (p.photos&&p.photos.length)?p.photos:(p.photo?[p.photo]:[])}
 /* Old format was a plain list of parts; keep those parts safe in the new structure. */
+function withCategories(data){
+  if(!Array.isArray(data.categories)||!data.categories.length)
+    data.categories=DEFAULT_CATEGORIES.slice();
+  /* Any category used on a part but missing from the list still shows. */
+  (data.groups||[]).forEach(function(g){(g.bikes||[]).forEach(function(b){
+    (b.parts||[]).forEach(function(p){
+      if(p.category&&!data.categories.some(function(c){
+        return c.name.toLowerCase()===String(p.category).toLowerCase()}))
+        data.categories.push({name:p.category,img:partPhotos(p)[0]||''});
+    });});});
+  return data;
+}
 function normalize(data){
-  if(data&&Array.isArray(data.groups))return data;
+  if(data&&Array.isArray(data.groups))return withCategories(data);
   if(Array.isArray(data)&&data.length){
     var bikes={};
     data.forEach(function(p){
       var model=p.model||'General';
       if(!bikes[model])bikes[model]={name:model,img:'',colours:[],parts:[]};
-      bikes[model].parts.push({number:p.number||'',name:p.name||'',bike:model,
+      bikes[model].parts.push({number:p.number||'',name:p.name||'',category:p.category||'',bike:model,
         mrp:p.mrp||p.price||'',photos:partPhotos(p)});
     });
-    return {groups:[{name:'All Bikes',bikes:Object.keys(bikes).map(function(k){return bikes[k]})}]};
+    return withCategories({groups:[{name:'All Bikes',bikes:Object.keys(bikes).map(function(k){return bikes[k]})}]});
   }
   return null;
+}
+function setMode(mode){
+  homeMode=mode;
+  document.getElementById('modeBike').classList.toggle('on',mode==='bike');
+  document.getElementById('modeCategory').classList.toggle('on',mode==='category');
+  document.getElementById('groupList').style.display=mode==='bike'?'':'none';
+  document.getElementById('categoryList').style.display=mode==='category'?'':'none';
+  document.getElementById('homeHint').textContent=
+    mode==='bike'?'Choose your company':'Choose your category';
+}
+function categoryItems(catName){
+  var rows=[];
+  DATA.groups.forEach(function(g){
+    var items=[];
+    (g.bikes||[]).forEach(function(b){
+      (b.parts||[]).forEach(function(p){
+        if(p.category&&p.category.toLowerCase()===catName.toLowerCase())
+          items.push({group:g,bike:b,part:p});
+      });
+    });
+    if(items.length)rows.push({group:g,items:items});
+  });
+  return rows;
+}
+function drawCategories(){
+  var list=document.getElementById('categoryList');list.innerHTML='';
+  (DATA.categories||[]).forEach(function(cat){
+    var rows=categoryItems(cat.name);
+    var count=rows.reduce(function(n,r){return n+r.items.length},0);
+    var img=cat.img||(count?partPhotos(rows[0].items[0].part)[0]:'');
+    var c=document.createElement('div');c.className='cat-card';
+    c.innerHTML=(img?'<img alt="">':'')+'<h2></h2><p></p>';
+    if(img)c.querySelector('img').src=img;
+    c.querySelector('h2').textContent=cat.name;
+    c.querySelector('p').textContent=count?count+' part'+(count>1?'s':''):'Coming soon';
+    c.onclick=function(){openCategory(cat)};
+    list.appendChild(c);
+  });
+}
+function openCategory(cat){
+  document.getElementById('categoryHint').textContent=cat.name;
+  var wrap=document.getElementById('categoryRows');wrap.innerHTML='';
+  var rows=categoryItems(cat.name);
+  document.getElementById('categoryEmpty').style.display=rows.length?'none':'block';
+  rows.forEach(function(row){
+    var head=document.createElement('h2');head.className='cat-row-head';
+    head.textContent=row.group.name;wrap.appendChild(head);
+    var el=document.createElement('div');el.className='cat-row';
+    row.items.forEach(function(it){
+      var p=it.part,photos=partPhotos(p);
+      var card=document.createElement('div');card.className='cat-item';
+      card.innerHTML=(photos.length?'<img alt="">':'')+'<h3></h3><p class="cbike"></p>'+
+        (p.number?'<p>'+esc(p.number)+'</p>':'')+
+        ((p.mrp||p.price)?'<p>MRP ₹'+esc(p.mrp||p.price)+'</p>':'')+
+        (p.sample?'<span class="sample-tag">Sample</span>':'');
+      if(photos.length)card.querySelector('img').src=photos[0];
+      card.querySelector('h3').textContent=p.name;
+      card.querySelector('.cbike').textContent=p.bike||(it.group.name+' '+it.bike.name);
+      card.onclick=function(){
+        curGroup=it.group;curBike=it.bike;curColour=null;
+        openPart(p,'categoryView');
+      };
+      el.appendChild(card);
+    });
+    wrap.appendChild(el);
+    attachRowDrag(el);
+  });
+  show('categoryView');
 }
 function drawGroups(){
   var list=document.getElementById('groupList');list.innerHTML='';
@@ -231,6 +361,7 @@ function drawGroups(){
     c.querySelector('p').textContent=(g.bikes&&g.bikes.length)?g.bikes.length+' bike'+(g.bikes.length>1?'s':''):'Coming soon';
     c.onclick=function(){openGroup(g)};list.appendChild(c);
   });
+  drawCategories();
 }
 function openGroup(g){
   curGroup=g;
@@ -381,8 +512,8 @@ window.addEventListener('resize',arc);
     if(window.scrollX!==0)window.scrollTo(0,window.scrollY);
   },{passive:true});
 })();
-function openPart(p){
-  curPart=p;photoIdx=0;
+function openPart(p,backTo){
+  curPart=p;photoIdx=0;partBackTo=backTo||'partsView';
   var bikeName=p.bike||(curGroup.name+' '+curBike.name);
   document.getElementById('detailName').textContent=p.name;
   document.getElementById('detailNumber').textContent=p.number?'Part No. '+p.number:'';
@@ -414,8 +545,8 @@ viewer.addEventListener('pointerup',function(e){
    and a vertical mouse wheel over the row scrolls it sideways.
    A real drag must not also count as a tap on a bike. Touch devices
    keep their native swipe; the phone layout has no row to drag. */
-['bikeList','colourList'].forEach(function(id){
-  var row=document.getElementById(id),down=false,startX=0,startScroll=0,moved=false;
+function attachRowDrag(row){
+  var down=false,startX=0,startScroll=0,moved=false;
   row.addEventListener('pointerdown',function(e){
     if(e.pointerType!=='mouse'||window.innerWidth<=760)return;
     down=true;moved=false;startX=e.clientX;startScroll=row.scrollLeft;
@@ -438,12 +569,13 @@ viewer.addEventListener('pointerup',function(e){
     if(moved){e.stopPropagation();e.preventDefault();}
   },true);
   row.addEventListener('wheel',function(e){
-    if(window.innerWidth<=760||row.scrollWidth<=row.clientWidth)return;
+    if(row.scrollWidth<=row.clientWidth)return;
     if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){
       e.preventDefault();row.scrollLeft+=e.deltaY;
     }
   },{passive:false});
-});
+}
+['bikeList','colourList'].forEach(function(id){attachRowDrag(document.getElementById(id))});
 drawGroups();
 fetch('parts.json?t='+Date.now(),{cache:'no-store'})
   .then(function(r){return r.ok?r.json():null})
