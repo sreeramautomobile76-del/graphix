@@ -73,7 +73,8 @@
 <div class="wrap">
   <h1>Admin</h1>
   <p class="sub">Fill <b>one form</b> and save. Company, bike, colour and category are
-  created automatically — the same item shows in the catalogue by bike and by category.</p>
+  created automatically — the same item shows in the catalogue by bike and by category.
+  Photos are made light automatically when you save, so the catalogue opens fast.</p>
 
   <div class="note">
     <b>One-time setup:</b> paste your Graphix access key below and tap Save Key.
@@ -323,26 +324,109 @@
       throw e;
     });
   }
-  /* Shrink the photo on the phone so the catalogue stays fast. */
-  function shrink(file){
+  /* Make the photo light on the phone itself, before saving, so the
+     catalogue stays fast. A 3–5 MB phone photo becomes roughly
+     100–200 KB: WebP where the phone supports it, JPEG otherwise.
+     The person uploading does nothing extra. Photos already saved
+     are never touched. */
+  var PHOTO_TARGET_BYTES = 200 * 1024;
+  function loadPhoto(file){
+    if (window.createImageBitmap){
+      return createImageBitmap(file, { imageOrientation: 'from-image' })
+        .catch(function(){ return createImageBitmap(file); })
+        .catch(function(){ return loadPhotoTag(file); });
+    }
+    return loadPhotoTag(file);
+  }
+  function loadPhotoTag(file){
     return new Promise(function(resolve, reject){
       var img = new Image(), url = URL.createObjectURL(file);
-      img.onload = function(){
-        var max = 1000, scale = Math.min(1, max / Math.max(img.width, img.height));
-        var c = document.createElement('canvas');
-        c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        resolve(c.toDataURL('image/jpeg', 0.82).split(',')[1]);
-      };
-      img.onerror = reject; img.src = url;
+      img.onload = function(){ URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = function(e){ URL.revokeObjectURL(url); reject(e); };
+      img.src = url;
+    });
+  }
+  function encodeCanvas(canvas, type, quality){
+    return new Promise(function(resolve){
+      if (canvas.toBlob){
+        canvas.toBlob(function(blob){ resolve(blob); }, type, quality);
+      } else {
+        try {
+          var data = canvas.toDataURL(type, quality).split(',');
+          var mime = (data[0].match(/:(.*?);/) || [])[1] || type;
+          var bin = atob(data[1]), bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          resolve(new Blob([bytes], { type: mime }));
+        } catch (e) { resolve(null); }
+      }
+    });
+  }
+  function blobToB64(blob){
+    return new Promise(function(resolve, reject){
+      var reader = new FileReader();
+      reader.onload = function(){ resolve(String(reader.result).split(',')[1]); };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+  function drawPhoto(img, maxSide, flatten){
+    var w = img.width || img.naturalWidth, h = img.height || img.naturalHeight;
+    var scale = Math.min(1, maxSide / Math.max(w, h));
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * scale));
+    c.height = Math.max(1, Math.round(h * scale));
+    var ctx = c.getContext('2d');
+    if (flatten){ ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); }
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    return c;
+  }
+  function shrink(file){
+    return loadPhoto(file).then(function(img){
+      var sizes = [1200, 1000, 850, 700];
+      var qualities = [0.82, 0.74, 0.66, 0.58];
+      var best = null;
+      function tryFormat(type, ext, flatten){
+        var chain = Promise.resolve(null);
+        sizes.forEach(function(maxSide){
+          qualities.forEach(function(q){
+            chain = chain.then(function(found){
+              if (found) return found;
+              return encodeCanvas(drawPhoto(img, maxSide, flatten), type, q)
+                .then(function(blob){
+                  /* Some phones cannot write WebP and quietly return
+                     PNG instead — only accept the format asked for. */
+                  if (!blob || blob.type !== type) return null;
+                  if (!best || blob.size < best.blob.size) best = { blob: blob, ext: ext };
+                  return blob.size <= PHOTO_TARGET_BYTES ? { blob: blob, ext: ext } : null;
+                });
+            });
+          });
+        });
+        return chain;
+      }
+      return tryFormat('image/webp', 'webp', false)
+        .then(function(found){ return found || tryFormat('image/jpeg', 'jpg', true); })
+        .then(function(found){
+          var chosen = found || best;
+          /* Already light: keep the original rather than make it heavier. */
+          if ((!chosen || chosen.blob.size > file.size) && file.size <= PHOTO_TARGET_BYTES){
+            var ext = (file.name.split('.').pop() || 'jpg').toLowerCase()
+              .replace(/[^a-z0-9]/g, '') || 'jpg';
+            if (ext === 'jpeg') ext = 'jpg';
+            return blobToB64(file).then(function(b64){ return { b64: b64, ext: ext }; });
+          }
+          if (!chosen) throw new Error('photo could not be prepared');
+          return blobToB64(chosen.blob).then(function(b64){
+            return { b64: b64, ext: chosen.ext };
+          });
+        });
     });
   }
   function uploadPhoto(file, name, idx){
-    return shrink(file).then(function(b64){
-      var path = 'photos/' + slug(name) + '-' + Date.now() + '-' + (idx||0) + '.jpg';
+    return shrink(file).then(function(photo){
+      var path = 'photos/' + slug(name) + '-' + Date.now() + '-' + (idx||0) + '.' + photo.ext;
       return gh(path, { method: 'PUT', body: JSON.stringify(
-        { message: 'Add photo: ' + name, branch: BRANCH, content: b64 }) })
+        { message: 'Add photo: ' + name, branch: BRANCH, content: photo.b64 }) })
         .then(function(){ return path; });
     });
   }
