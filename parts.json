@@ -17,6 +17,10 @@
             {
               "name": "BLACK BLUE",
               "img": "photos/hero-splendor-pro-black-blue-1798877692560-0.jpg"
+            },
+            {
+              "name": "BLACK GREY",
+              "img": "photos/hero-splendor-pro-black-grey-1798878100318-0.jpg"
             }
           ],
           "parts": [
@@ -36,6 +40,27 @@
                   "number": "GX-1046",
                   "photos": [
                     "photos/front-mudguard-black-blue-1798877695757-1.jpg"
+                  ],
+                  "mrp": "370"
+                }
+              ]
+            },
+            {
+              "number": "GX-1048",
+              "name": "VISOR",
+              "category": "VISOR",
+              "bike": "Hero Splendor Pro",
+              "colour": "BLACK GREY",
+              "mrp": "370",
+              "photos": [
+                "photos/visor-black-grey-1798878103711-1.jpg"
+              ],
+              "colours": [
+                {
+                  "name": "BLACK GREY",
+                  "number": "GX-1048",
+                  "photos": [
+                    "photos/visor-black-grey-1798878103711-1.jpg"
                   ],
                   "mrp": "370"
                 }
